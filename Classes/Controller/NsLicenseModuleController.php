@@ -34,6 +34,8 @@ use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Core\View\ViewFactoryData;
 use TYPO3\CMS\Core\View\ViewFactoryInterface;
 use NITSAN\NsLicense\Domain\Repository\NsLicenseRepository;
+use NITSAN\NsLicense\Security\SystemMaintainerGuard;
+use TYPO3\CMS\Core\Http\PropagateResponseException;
 
 /***
  *
@@ -84,6 +86,12 @@ class NsLicenseModuleController extends ActionController
     {
         // Call from Default ActionController
         parent::initializeAction();
+        // Module actions are already limited to system maintainers. Repeat the check here.
+        if (!SystemMaintainerGuard::isSystemMaintainer()) {
+            throw new PropagateResponseException(
+                new JsonResponse(['success' => false, 'message' => 'Forbidden'], 403)
+            );
+        }
         // Initial common properties
         // @extensionScannerIgnoreLine
         $this->cacheManager = GeneralUtility::makeInstance(CacheManager::class);
@@ -603,6 +611,10 @@ class NsLicenseModuleController extends ActionController
                     // List "Update" action: reinstall ZIP (extension files change).
                     try {
                         if (!$this->isComposerMode) {
+                            $deniedInstall = $this->denyZipInstallUnlessLicenseBelongsToInstallation($params, $licenseData);
+                            if ($deniedInstall !== null) {
+                                return $deniedInstall;
+                            }
                             $overwrite = true;
                             $extensionKey = (string)($licenseData['extension_key'] ?? '');
                             // Install bundled foundation dependency first, then main extension.
@@ -665,6 +677,10 @@ class NsLicenseModuleController extends ActionController
                     else {
                         try {
                             if (!$this->isComposerMode) {
+                                $deniedInstall = $this->denyZipInstallUnlessLicenseBelongsToInstallation($params, $licenseData);
+                                if ($deniedInstall !== null) {
+                                    return $deniedInstall;
+                                }
                                 $overwrite = false;
                                 $extensionKey = (string)($licenseData['extension_key'] ?? '');
                                 // Install bundled foundation dependency first, then main extension.
@@ -824,6 +840,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function addDomainAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $requestArguments = $request->getParsedBody();
         $extensionKey = $requestArguments['extension_key'] ?? '';
         $domain = $requestArguments['domain'] ?? '';
@@ -903,6 +923,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function deleteDomainAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $requestArguments = $request->getParsedBody();
         $licenseKey = $requestArguments['license_key'] ?? '';
         $domain = $requestArguments['domain'] ?? '';
@@ -976,6 +1000,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function updateDomainAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $requestArguments = $request->getParsedBody();
         $licenseKey = $requestArguments['license_key'] ?? '';
         $oldDomain = $requestArguments['old_domain'] ?? '';
@@ -1117,6 +1145,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function getCatalogProductDetailAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getQueryParams();
         $body = $request->getParsedBody();
         if (is_array($body)) {
@@ -1155,6 +1187,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function fetchDataAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         try {
             $params = $request->getParsedBody() ?? [];
             $type = $params['type'] ?? 'shop';
@@ -1247,6 +1283,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function getProductsAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         try {
             $result = $this->licenseService->getProducts();
             $status = !empty($result['success']) ? 200 : 502;
@@ -1268,6 +1308,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function startTrialAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getParsedBody() ?? [];
         $extensionKey = trim((string) ($params['extension_key'] ?? ''));
         $email = trim((string) ($params['email'] ?? ''));
@@ -1343,6 +1387,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function verifyTrialOtpAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getParsedBody() ?? [];
         $extensionKey = trim((string) ($params['extension_key'] ?? ''));
         $email = trim((string) ($params['email'] ?? ''));
@@ -1378,6 +1426,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function prepareCheckoutAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getParsedBody() ?? [];
         $extensionKey = trim((string) ($params['extension_key'] ?? ''));
 
@@ -1458,6 +1510,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function resolvePurchaseTokenAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getParsedBody() ?? [];
         if (!is_array($params)) {
             $params = [];
@@ -1492,6 +1548,10 @@ class NsLicenseModuleController extends ActionController
      */
     public function activateLicenseAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $request->getParsedBody() ?? [];
         if (!is_array($params)) {
             $params = [];
@@ -1657,6 +1717,98 @@ class NsLicenseModuleController extends ActionController
         if (file_exists($zipPath)) {
             unlink($zipPath);
         }
+    }
+
+    /**
+     * A ZIP may be installed only after the license server has accepted this key for
+     * the current site. A new trial or purchase is not in the local table yet; the
+     * server response is what proves the key belongs here. An update may also use a
+     * key already stored on this installation.
+     *
+     * @param array<string, mixed>|null $params
+     * @param array<string, mixed> $licenseData
+     * @return array{success:bool, message:string, title?:string}|ResponseInterface|null
+     */
+    protected function denyZipInstallUnlessLicenseBelongsToInstallation($params, array $licenseData): array|ResponseInterface|null
+    {
+        $submittedKey = is_array($params) ? (string)($params['license'] ?? '') : '';
+        if ($this->licenseMayInstallCode($submittedKey, $licenseData)) {
+            return null;
+        }
+
+        return $this->finishActivation(
+            'This license key is not registered for this installation.',
+            (string)($licenseData['extension_key'] ?? 'ERROR'),
+            ContextualFeedbackSeverity::ERROR
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $licenseData
+     */
+    protected function licenseMayInstallCode(string $submittedKey, array $licenseData): bool
+    {
+        $submittedKey = preg_replace('/[^a-zA-Z0-9]/', '', $submittedKey) ?? '';
+        $returnedKey = preg_replace('/[^a-zA-Z0-9]/', '', (string)($licenseData['license_key'] ?? '')) ?? '';
+        if ($submittedKey === '' || $returnedKey === '' || !hash_equals($submittedKey, $returnedKey)) {
+            return false;
+        }
+        if ($this->currentHostIsLicensed($licenseData)) {
+            return true;
+        }
+        if (strtoupper(trim((string)($licenseData['license_type'] ?? ''))) === 'X') {
+            return true;
+        }
+        try {
+            return $this->nsLicenseRepository->fetchDataByLicenseKey($submittedKey) !== [];
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
+     * The license server returns domains, local, and staging. It treats www and
+     * the bare host as the same site.
+     *
+     * @param array<string, mixed> $licenseData
+     */
+    protected function currentHostIsLicensed(array $licenseData): bool
+    {
+        $host = $this->normalizeLicenseHost($this->licenseService->getHttpHost());
+        if ($host === '') {
+            return false;
+        }
+        $allowed = $host;
+        $alternate = str_starts_with($host, 'www.') ? substr($host, 4) : 'www.' . $host;
+        foreach (['domains', 'local', 'staging', 'local_domains', 'staging_domains'] as $field) {
+            $value = $licenseData[$field] ?? '';
+            if (is_array($value)) {
+                $value = implode(',', array_map(static fn ($part): string => (string)$part, $value));
+            }
+            foreach (explode(',', (string)$value) as $entry) {
+                $entry = $this->normalizeLicenseHost($entry);
+                if ($entry !== '' && ($entry === $allowed || $entry === $alternate)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function normalizeLicenseHost(string $value): string
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return '';
+        }
+        $value = preg_replace('#^https?://#i', '', $value) ?? '';
+        $slash = strpos($value, '/');
+        if ($slash !== false) {
+            $value = substr($value, 0, $slash);
+        }
+
+        return strtolower(rtrim($value, '.'));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace NITSAN\NsLicense\Controller;
 
+use NITSAN\NsLicense\Security\SystemMaintainerGuard;
 use NITSAN\NsLicense\Service\AllLicensesService;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Http\JsonResponse;
@@ -19,6 +20,10 @@ final class AllLicensesAjaxController
 
     public function sendLicenseEmailOtpAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $this->parsedBody($request);
         $result = $this->allLicensesService->sendOtp(
             trim((string) ($params['email'] ?? '')),
@@ -30,6 +35,10 @@ final class AllLicensesAjaxController
 
     public function verifyLicenseEmailOtpAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $this->parsedBody($request);
         $result = $this->allLicensesService->verifyAndFetch(
             $this->allLicensesService->getBackendUserId(),
@@ -42,6 +51,10 @@ final class AllLicensesAjaxController
 
     public function getLicensesByEmailAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $this->parsedBody($request);
         $result = $this->allLicensesService->getCachedOrRefresh(
             $this->allLicensesService->getBackendUserId(),
@@ -54,6 +67,10 @@ final class AllLicensesAjaxController
 
     public function clearAllLicensesSessionAction(ServerRequestInterface $request): JsonResponse
     {
+        $denied = SystemMaintainerGuard::denyAsJson();
+        if ($denied !== null) {
+            return $denied;
+        }
         $params = $this->parsedBody($request);
         $result = $this->allLicensesService->clearSession(
             $this->allLicensesService->getBackendUserId(),

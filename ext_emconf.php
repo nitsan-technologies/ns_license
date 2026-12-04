@@ -8,7 +8,7 @@ $EM_CONF['ns_license'] = [
     'author_email' => 'info@t3planet.de',
     'author_company' => 'T3Planet',
     'state' => 'stable',
-    'version' => '14.5.5',
+    'version' => '14.5.6',
     'constraints'
       => [
         'depends'
