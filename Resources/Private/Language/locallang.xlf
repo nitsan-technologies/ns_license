@@ -1636,8 +1636,112 @@
             <trans-unit id="status.composer.suppressed">
                 <source>Update items are hidden on Composer-managed installations. Security and licence items still appear.</source>
             </trans-unit>
+            <trans-unit id="status.composer.note_suffix">
+                <source>Updates are managed by Composer on this installation; security and licence items still appear.</source>
+            </trans-unit>
             <trans-unit id="status.self_clear">
                 <source>Clears when resolved</source>
+            </trans-unit>
+
+            <!-- Status signal copy (overlaid on API English by StatusFeedPresenter) -->
+            <trans-unit id="status.signal.trial_expired.title">
+                <source>Trial expired</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.message">
+                <source>Your %s trial has ended.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.action">
+                <source>Get license</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.title">
+                <source>Trial ending</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.message">
+                <source>Your %s trial ends on %s. Buying a licence keeps your configuration exactly as it is.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.action">
+                <source>Buy licence</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.title">
+                <source>Licence expired</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.message">
+                <source>Your %s licence expired on %s. The product keeps working; updates and support pause until it is renewed.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.action">
+                <source>Renew</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.title">
+                <source>Licence expiring</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.message">
+                <source>Your %s licence expires on %s. The product keeps working; updates and support pause until it is renewed.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.action">
+                <source>Renew</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.title">
+                <source>Domain limit reached</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.message">
+                <source>This %s licence is at its domain limit (%s). Free a domain, or move to a larger licence.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.action">
+                <source>Manage domains</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.title">
+                <source>New version available</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.message">
+                <source>%s %s is available.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.action">
+                <source>Update</source>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.title">
+                <source>Payment needs your confirmation</source>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.message">
+                <source>Your bank has asked you to confirm this payment before it can go through. Nothing is wrong with your card.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.action">
+                <source>Confirm payment</source>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.title">
+                <source>Renewal payment failed</source>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.message">
+                <source>A renewal payment for %s did not go through. Your licence stays active while we try again.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.action">
+                <source>Update payment</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.title">
+                <source>Security release</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.message">
+                <source>A security release is available for %s. Update as soon as you can.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.action">
+                <source>Update</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.title">
+                <source>Action required</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.message">
+                <source>%s %s contains a breaking change and needs a manual step before you update.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.action">
+                <source>View details</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.title">
+                <source>Entitlement missing</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.message">
+                <source>%s is installed but its entitlement is not active on this domain.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.action">
+                <source>Activate licence</source>
             </trans-unit>
         </body>
     </file>

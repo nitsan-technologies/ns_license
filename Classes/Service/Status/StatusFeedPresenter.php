@@ -7,14 +7,38 @@ namespace NITSAN\NsLicense\Service\Status;
 use NITSAN\NsLicense\Domain\Repository\StatusStateRepository;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
  * Merges cached feed with per-user state for toolbar / Status tab (local only).
+ * Overlays title / message / action labels from ns_license LLL (BE user language).
  */
 final class StatusFeedPresenter
 {
     private const UPDATE_TYPES = ['new_version'];
+
+    private const LLL = 'LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:';
+
+    /**
+     * sprintf argument sources per signal type for message templates.
+     * Keys: product | date | limit | version | latest
+     *
+     * @var array<string, list<string>>
+     */
+    private const MESSAGE_ARGS = [
+        'trial_expired' => ['product'],
+        'trial_ending' => ['product', 'date'],
+        'licence_lapsed' => ['product', 'date'],
+        'licence_expiring' => ['product', 'date'],
+        'domain_limit' => ['product', 'limit'],
+        'new_version' => ['product', 'latest'],
+        'payment_confirmation' => [],
+        'renewal_payment_failed' => ['product'],
+        'security_release' => ['product'],
+        'action_required' => ['product', 'version'],
+        'entitlement_missing' => ['product'],
+    ];
 
     public function __construct(
         private readonly StatusFeedCacheService $cacheService,
@@ -66,12 +90,16 @@ final class StatusFeedPresenter
                 continue;
             }
 
+            $raw = $this->localizeItem($raw, $type);
+
             if ($composerMode && in_array($type, self::UPDATE_TYPES, true)) {
                 $composerUpdateSuppressed = true;
                 $raw['composer_suppressed'] = true;
                 $raw['primary_action'] = null;
-                $raw['message'] = (string) ($raw['message'] ?? '')
-                    . ' Updates are managed by Composer on this installation; security and licence items still appear.';
+                $note = $this->translate('status.composer.note_suffix');
+                if ($note !== '') {
+                    $raw['message'] = rtrim((string) ($raw['message'] ?? '')) . ' ' . $note;
+                }
             }
 
             $state = $states[$id] ?? ['is_read' => 0, 'is_dismissed' => 0, 'snoozed_until' => 0];
@@ -127,6 +155,73 @@ final class StatusFeedPresenter
             'composer_update_suppressed' => $composerUpdateSuppressed,
             'offers_enabled' => $offersEnabled,
         ];
+    }
+
+    /**
+     * @param array<string,mixed> $item
+     * @return array<string,mixed>
+     */
+    private function localizeItem(array $item, string $type): array
+    {
+        if ($type === '' || !isset(self::MESSAGE_ARGS[$type])) {
+            return $item;
+        }
+
+        $title = $this->translate('status.signal.' . $type . '.title');
+        if ($title !== '') {
+            $item['title'] = $title;
+        }
+
+        $messageTemplate = $this->translate('status.signal.' . $type . '.message');
+        if ($messageTemplate !== '') {
+            $args = $this->messageArguments($item, $type);
+            $item['message'] = $args === []
+                ? $messageTemplate
+                : sprintf($messageTemplate, ...$args);
+        }
+
+        $actionLabel = $this->translate('status.signal.' . $type . '.action');
+        if ($actionLabel !== '' && isset($item['primary_action']) && is_array($item['primary_action'])) {
+            $item['primary_action']['label'] = $actionLabel;
+        }
+
+        return $item;
+    }
+
+    /**
+     * @param array<string,mixed> $item
+     * @return list<string|int>
+     */
+    private function messageArguments(array $item, string $type): array
+    {
+        $meta = is_array($item['meta'] ?? null) ? $item['meta'] : [];
+        $product = (string) ($item['product_title'] ?? $item['product'] ?? '');
+        $out = [];
+        foreach (self::MESSAGE_ARGS[$type] as $key) {
+            $out[] = match ($key) {
+                'product' => $product,
+                'date' => (string) ($meta['date'] ?? ''),
+                'limit' => (string) ($meta['limit'] ?? ''),
+                'version' => (string) ($meta['version'] ?? $item['primary_action']['params']['version'] ?? ''),
+                'latest' => (string) ($meta['latest_version'] ?? $item['primary_action']['params']['version'] ?? ''),
+                default => '',
+            };
+        }
+        return $out;
+    }
+
+    private function translate(string $key): string
+    {
+        $lang = $GLOBALS['LANG'] ?? null;
+        if (!$lang instanceof LanguageService) {
+            return '';
+        }
+        $value = trim($lang->sL(self::LLL . $key));
+        // sL returns the LLL path when missing — treat as empty.
+        if ($value === '' || str_starts_with($value, 'LLL:')) {
+            return '';
+        }
+        return $value;
     }
 
     private function isOffersEnabled(): bool

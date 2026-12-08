@@ -32,7 +32,11 @@ final class StatusAjaxController
         }
 
         $presentation = $this->presenter->presentForUser($this->backendUserId());
-        $items = array_slice($presentation['items'], 0, 5);
+        $unreadItems = array_values(array_filter(
+            $presentation['items'],
+            static fn(array $item): bool => empty($item['is_read'])
+        ));
+        $items = array_slice($unreadItems, 0, 5);
 
         return new JsonResponse([
             'success' => true,

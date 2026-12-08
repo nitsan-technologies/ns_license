@@ -120,6 +120,8 @@ class NsLicenseModuleController extends ActionController
         $purchaseToken = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($query['purchase_token'] ?? '')) ?? '';
         $view->assign('purchaseSuccess', $purchaseSuccess);
         $view->assign('purchaseToken', $purchaseToken);
+        // Toolbar "Open Status" deep-link (statusTab=1) — used by JS; do not rely on location.search alone (v14).
+        $view->assign('openStatusTab', !empty($query['statusTab']));
         $view->assignMultiple(
             $this->allLicensesService->getViewAssigns($this->allLicensesService->getBackendUserId())
         );

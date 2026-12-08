@@ -2,6 +2,7 @@
  * Status tab + toolbar dropdown role correction / poll.
  */
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
+import Notification from '@typo3/backend/notification.js';
 
 function qs(root, sel) {
   return root.querySelector(sel);
@@ -136,13 +137,8 @@ function renderList(root, presentation) {
       actions.push(`<button type="button" class="btn btn-primary btn-sm" data-status-primary data-target="${escapeAttr(row.primary_action.target || '')}" data-params='${escapeAttr(JSON.stringify(row.primary_action.params || {}))}'>${escapeHtml(row.primary_action.label)}</button>`);
     }
     actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
-    if (row.snoozable && Number(row.tier) !== 1) {
-      actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-snooze data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelRemind || 'Remind me in 7 days')}</button>`);
-    }
     if (row.dismissible) {
       actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-dismiss data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelDismiss || 'Dismiss')}</button>`);
-    } else {
-      actions.push(`<span class="small text-muted align-self-center">${escapeHtml(root.dataset.labelSelfClear || 'Clears when resolved')}</span>`);
     }
     el.innerHTML = `
       <div class="d-flex justify-content-between gap-2">
@@ -188,8 +184,45 @@ async function loadStatus(root) {
 }
 
 async function postAction(url, body) {
-  const response = await new AjaxRequest(url).post(body);
-  return response.resolve();
+  if (!url) {
+    throw new Error('Status ajax URL missing');
+  }
+  const response = await new AjaxRequest(url).post(body, {
+    headers: { 'Content-Type': 'application/json' },
+  });
+  const data = await response.resolve();
+  if (data && data.success === false) {
+    throw new Error(data.message || 'Request failed');
+  }
+  return data;
+}
+
+function runPrimaryAction(primaryBtn) {
+  if (!primaryBtn) {
+    return false;
+  }
+  const target = primaryBtn.getAttribute('data-target');
+  let params = {};
+  try {
+    params = JSON.parse(primaryBtn.getAttribute('data-params') || '{}');
+  } catch (e) {
+    params = {};
+  }
+  if (target === 'external' && params.url) {
+    window.open(params.url, '_blank', 'noopener');
+    return true;
+  }
+  const myTab = document.getElementById('my-extensions-tab');
+  if (target === 'update' || target === 'domains' || target === 'get_license' || target === 'checkout') {
+    myTab?.click();
+    if (params.extension_key) {
+      document.dispatchEvent(new CustomEvent('ns-license-status-action', {
+        detail: { target, params },
+      }));
+    }
+    return true;
+  }
+  return false;
 }
 
 function bindStatusTab(root) {
@@ -218,48 +251,56 @@ function bindStatusTab(root) {
   });
 
   qs(root, '[data-status-mark-all]')?.addEventListener('click', async () => {
-    await postAction(statusAjaxUrl('status_mark_all_read'), {});
-    await loadStatus(root);
+    try {
+      await postAction(statusAjaxUrl('status_mark_all_read'), {});
+      await loadStatus(root);
+    } catch (e) {
+      Notification.error('Status', e.message || 'Could not mark all as read.');
+    }
   });
 
   root.addEventListener('click', async (event) => {
     const mark = event.target.closest('[data-status-mark-one]');
     if (mark) {
-      await postAction(statusAjaxUrl('status_mark_read'), { id: mark.getAttribute('data-id') });
-      await loadStatus(root);
+      event.preventDefault();
+      const card = mark.closest('.ns-license-status-card');
+      const primary = card?.querySelector('[data-status-primary]');
+      try {
+        await postAction(statusAjaxUrl('status_mark_read'), { id: mark.getAttribute('data-id') });
+        await loadStatus(root);
+        // Details = mark read, then follow the primary deep-link when present.
+        runPrimaryAction(primary);
+      } catch (e) {
+        Notification.error('Status', e.message || 'Could not open details.');
+      }
       return;
     }
     const dismiss = event.target.closest('[data-status-dismiss]');
     if (dismiss) {
-      await postAction(statusAjaxUrl('status_dismiss'), { id: dismiss.getAttribute('data-id') });
-      await loadStatus(root);
+      event.preventDefault();
+      try {
+        await postAction(statusAjaxUrl('status_dismiss'), { id: dismiss.getAttribute('data-id') });
+        await loadStatus(root);
+      } catch (e) {
+        Notification.error('Status', e.message || 'Could not dismiss.');
+      }
       return;
     }
     const snooze = event.target.closest('[data-status-snooze]');
     if (snooze) {
-      await postAction(statusAjaxUrl('status_snooze'), { id: snooze.getAttribute('data-id') });
-      await loadStatus(root);
+      event.preventDefault();
+      try {
+        await postAction(statusAjaxUrl('status_snooze'), { id: snooze.getAttribute('data-id') });
+        await loadStatus(root);
+      } catch (e) {
+        Notification.error('Status', e.message || 'Could not snooze.');
+      }
       return;
     }
     const primary = event.target.closest('[data-status-primary]');
     if (primary) {
-      const target = primary.getAttribute('data-target');
-      let params = {};
-      try { params = JSON.parse(primary.getAttribute('data-params') || '{}'); } catch (e) { params = {}; }
-      if (target === 'external' && params.url) {
-        window.open(params.url, '_blank', 'noopener');
-        return;
-      }
-      // Deep-link into Shop tabs / existing UI hooks
-      const myTab = document.getElementById('my-extensions-tab');
-      if (target === 'update' || target === 'domains' || target === 'get_license' || target === 'checkout') {
-        myTab?.click();
-        if (params.extension_key) {
-          document.dispatchEvent(new CustomEvent('ns-license-status-action', {
-            detail: { target, params },
-          }));
-        }
-      }
+      event.preventDefault();
+      runPrimaryAction(primary);
     }
   });
 
@@ -271,13 +312,23 @@ function boot() {
   const root = statusPane?.querySelector('[data-status-root]');
   const statusTab = document.getElementById('status-tab');
   if (statusTab && root) {
-    statusTab.addEventListener('shown.bs.tab', () => bindStatusTab(root));
+    // filter.js activates the pane manually (preventDefault); listen for that + Bootstrap.
+    const show = () => bindStatusTab(root);
+    statusTab.addEventListener('shown.bs.tab', show);
+    document.addEventListener('ns-license-status-tab-shown', show);
     if (statusTab.classList.contains('active') || statusTab.classList.contains('is-active')) {
-      bindStatusTab(root);
+      show();
     }
-    if (new URLSearchParams(window.location.search).get('statusTab') === '1') {
-      statusTab.click();
-      bindStatusTab(root);
+    // Deep-link fallback: prefer server data-status-open (v14-safe); location.search as backup.
+    const openFromServer = document.querySelector('.ns-license-module-shell[data-status-open="1"]');
+    const openFromQuery = new URLSearchParams(window.location.search).get('statusTab') === '1';
+    if (openFromServer || openFromQuery) {
+      // filter.js owns activation when it runs; if pane already active, just bind.
+      if (document.getElementById('status-pane')?.classList.contains('show')) {
+        show();
+      } else {
+        statusTab.click();
+      }
     }
   }
 }

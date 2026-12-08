@@ -2058,9 +2058,147 @@
                 <source>Update items are hidden on Composer-managed installations. Security and licence items still appear.</source>
                 <target>Update-Hinweise sind auf Composer-Installationen ausgeblendet. Sicherheits- und Lizenzhinweise erscheinen weiterhin.</target>
             </trans-unit>
+            <trans-unit id="status.composer.note_suffix">
+                <source>Updates are managed by Composer on this installation; security and licence items still appear.</source>
+                <target>Updates werden auf dieser Installation über Composer verwaltet; Sicherheits- und Lizenzhinweise erscheinen weiterhin.</target>
+            </trans-unit>
             <trans-unit id="status.self_clear">
                 <source>Clears when resolved</source>
                 <target>Verschwindet, wenn erledigt</target>
+            </trans-unit>
+
+            <!-- Status signal copy -->
+            <trans-unit id="status.signal.trial_expired.title">
+                <source>Trial expired</source>
+                <target>Testphase abgelaufen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.message">
+                <source>Your %s trial has ended.</source>
+                <target>Ihre Testphase für %s ist beendet.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.action">
+                <source>Get license</source>
+                <target>Lizenz holen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.title">
+                <source>Trial ending</source>
+                <target>Testphase endet bald</target>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.message">
+                <source>Your %s trial ends on %s. Buying a licence keeps your configuration exactly as it is.</source>
+                <target>Ihre Testphase für %s endet am %s. Mit dem Kauf einer Lizenz bleibt Ihre Konfiguration unverändert erhalten.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.action">
+                <source>Buy licence</source>
+                <target>Lizenz kaufen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.title">
+                <source>Licence expired</source>
+                <target>Lizenz abgelaufen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.message">
+                <source>Your %s licence expired on %s. The product keeps working; updates and support pause until it is renewed.</source>
+                <target>Ihre Lizenz für %s ist am %s abgelaufen. Das Produkt funktioniert weiter; Updates und Support ruhen bis zur Verlängerung.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.action">
+                <source>Renew</source>
+                <target>Verlängern</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.title">
+                <source>Licence expiring</source>
+                <target>Lizenz läuft bald ab</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.message">
+                <source>Your %s licence expires on %s. The product keeps working; updates and support pause until it is renewed.</source>
+                <target>Ihre Lizenz für %s läuft am %s ab. Das Produkt funktioniert weiter; Updates und Support ruhen bis zur Verlängerung.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.action">
+                <source>Renew</source>
+                <target>Verlängern</target>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.title">
+                <source>Domain limit reached</source>
+                <target>Domain-Limit erreicht</target>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.message">
+                <source>This %s licence is at its domain limit (%s). Free a domain, or move to a larger licence.</source>
+                <target>Diese Lizenz für %s hat das Domain-Limit (%s) erreicht. Geben Sie eine Domain frei oder wechseln Sie zu einer größeren Lizenz.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.action">
+                <source>Manage domains</source>
+                <target>Domains verwalten</target>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.title">
+                <source>New version available</source>
+                <target>Neue Version verfügbar</target>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.message">
+                <source>%s %s is available.</source>
+                <target>%s %s ist verfügbar.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.action">
+                <source>Update</source>
+                <target>Aktualisieren</target>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.title">
+                <source>Payment needs your confirmation</source>
+                <target>Zahlung erfordert Ihre Bestätigung</target>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.message">
+                <source>Your bank has asked you to confirm this payment before it can go through. Nothing is wrong with your card.</source>
+                <target>Ihre Bank bittet Sie, diese Zahlung zu bestätigen, bevor sie ausgeführt werden kann. Mit Ihrer Karte ist alles in Ordnung.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.payment_confirmation.action">
+                <source>Confirm payment</source>
+                <target>Zahlung bestätigen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.title">
+                <source>Renewal payment failed</source>
+                <target>Verlängerungszahlung fehlgeschlagen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.message">
+                <source>A renewal payment for %s did not go through. Your licence stays active while we try again.</source>
+                <target>Eine Verlängerungszahlung für %s ist fehlgeschlagen. Ihre Lizenz bleibt aktiv, während wir es erneut versuchen.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.renewal_payment_failed.action">
+                <source>Update payment</source>
+                <target>Zahlung aktualisieren</target>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.title">
+                <source>Security release</source>
+                <target>Sicherheits-Release</target>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.message">
+                <source>A security release is available for %s. Update as soon as you can.</source>
+                <target>Für %s ist ein Sicherheits-Release verfügbar. Bitte aktualisieren Sie so bald wie möglich.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.action">
+                <source>Update</source>
+                <target>Aktualisieren</target>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.title">
+                <source>Action required</source>
+                <target>Aktion erforderlich</target>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.message">
+                <source>%s %s contains a breaking change and needs a manual step before you update.</source>
+                <target>%s %s enthält eine Breaking Change und erfordert einen manuellen Schritt vor dem Update.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.action">
+                <source>View details</source>
+                <target>Details anzeigen</target>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.title">
+                <source>Entitlement missing</source>
+                <target>Berechtigung fehlt</target>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.message">
+                <source>%s is installed but its entitlement is not active on this domain.</source>
+                <target>%s ist installiert, aber die Berechtigung ist auf dieser Domain nicht aktiv.</target>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.action">
+                <source>Activate licence</source>
+                <target>Lizenz aktivieren</target>
             </trans-unit>
         </body>
     </file>

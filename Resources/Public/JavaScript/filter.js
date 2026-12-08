@@ -678,6 +678,26 @@ function initializeFilters() {
             activateMainTab(allLicensesTab, document.querySelector('#all-licenses-pane'));
         });
     }
+
+    // Status tab — same manual activate so pane + is-active stay in sync with sibling tabs.
+    const statusTab = document.querySelector('#status-tab');
+    const openStatusFromToolbar = () => {
+        if (!statusTab) {
+            return;
+        }
+        activateMainTab(statusTab, document.querySelector('#status-pane'));
+        document.dispatchEvent(new CustomEvent('ns-license-status-tab-shown'));
+    };
+    if (statusTab) {
+        statusTab.addEventListener('click', function (e) {
+            e.preventDefault();
+            openStatusFromToolbar();
+        });
+    }
+    // Deep-link from toolbar "Open Status" (server sets data-status-open — reliable on v14).
+    if (document.querySelector('.ns-license-module-shell[data-status-open="1"]')) {
+        openStatusFromToolbar();
+    }
 }
 
 if (document.readyState === 'loading') {

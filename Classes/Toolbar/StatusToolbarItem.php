@@ -84,7 +84,12 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
     public function getDropDown(): string
     {
         $presentation = $this->present();
-        $items = array_slice($presentation['items'] ?? [], 0, 5);
+        // Toolbar shows unread only; Status tab keeps the full list.
+        $unreadItems = array_values(array_filter(
+            $presentation['items'] ?? [],
+            static fn(array $item): bool => empty($item['is_read'])
+        ));
+        $items = array_slice($unreadItems, 0, 5);
         $uriBuilder = GeneralUtility::makeInstance(UriBuilder::class);
         $moduleUrl = (string) $uriBuilder->buildUriFromRoute('nitsan_nslicensemodule', ['statusTab' => 1]);
 
