@@ -1960,6 +1960,108 @@
                 <source>Continue</source>
                 <target>Weiter</target>
             </trans-unit>
+
+            <!-- Status feature -->
+            <trans-unit id="license-tabs.status">
+                <source>Status</source>
+                <target>Status</target>
+            </trans-unit>
+            <trans-unit id="license-tabs.status.title">
+                <source>Status</source>
+                <target>Status</target>
+            </trans-unit>
+            <trans-unit id="license-tabs.status.description">
+                <source>Service state for T3Planet products on this installation</source>
+                <target>Servicezustand der T3Planet-Produkte auf dieser Installation</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.title">
+                <source>T3Planet status</source>
+                <target>T3Planet-Status</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.unread">
+                <source>%s unread T3Planet notifications</source>
+                <target>%s ungelesene T3Planet-Hinweise</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.none">
+                <source>T3Planet notifications, none unread</source>
+                <target>T3Planet-Hinweise, keine ungelesen</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.unread_count">
+                <source>%s unread</source>
+                <target>%s ungelesen</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.open">
+                <source>Open Status</source>
+                <target>Status öffnen</target>
+            </trans-unit>
+            <trans-unit id="status.tier.action">
+                <source>Action needed</source>
+                <target>Handlung nötig</target>
+            </trans-unit>
+            <trans-unit id="status.tier.heads_up">
+                <source>Heads-up</source>
+                <target>Hinweis</target>
+            </trans-unit>
+            <trans-unit id="status.tier.info">
+                <source>Info</source>
+                <target>Info</target>
+            </trans-unit>
+            <trans-unit id="status.filter.label">
+                <source>Status filters</source>
+                <target>Statusfilter</target>
+            </trans-unit>
+            <trans-unit id="status.filter.needs">
+                <source>Needs action</source>
+                <target>Handlung nötig</target>
+            </trans-unit>
+            <trans-unit id="status.filter.unread">
+                <source>Unread</source>
+                <target>Ungelesen</target>
+            </trans-unit>
+            <trans-unit id="status.filter.all">
+                <source>All</source>
+                <target>Alle</target>
+            </trans-unit>
+            <trans-unit id="status.filter.search">
+                <source>Search status</source>
+                <target>Status durchsuchen</target>
+            </trans-unit>
+            <trans-unit id="status.filter.product_all">
+                <source>All products</source>
+                <target>Alle Produkte</target>
+            </trans-unit>
+            <trans-unit id="status.action.mark_all_read">
+                <source>Mark all read</source>
+                <target>Alle als gelesen markieren</target>
+            </trans-unit>
+            <trans-unit id="status.action.remind">
+                <source>Remind me in 7 days</source>
+                <target>In 7 Tagen erinnern</target>
+            </trans-unit>
+            <trans-unit id="status.action.dismiss">
+                <source>Dismiss</source>
+                <target>Ausblenden</target>
+            </trans-unit>
+            <trans-unit id="status.action.details">
+                <source>Details</source>
+                <target>Details</target>
+            </trans-unit>
+            <trans-unit id="status.state.empty">
+                <source>Nothing needs your attention</source>
+                <target>Nichts erfordert Ihre Aufmerksamkeit</target>
+            </trans-unit>
+            <trans-unit id="status.state.stale">
+                <source>Showing the last successful check. Nothing is wrong with your installation.</source>
+                <target>Anzeige der letzten erfolgreichen Prüfung. Mit Ihrer Installation ist alles in Ordnung.</target>
+            </trans-unit>
+            <trans-unit id="status.composer.suppressed">
+                <source>Update items are hidden on Composer-managed installations. Security and licence items still appear.</source>
+                <target>Update-Hinweise sind auf Composer-Installationen ausgeblendet. Sicherheits- und Lizenzhinweise erscheinen weiterhin.</target>
+            </trans-unit>
+            <trans-unit id="status.self_clear">
+                <source>Clears when resolved</source>
+                <target>Verschwindet, wenn erledigt</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

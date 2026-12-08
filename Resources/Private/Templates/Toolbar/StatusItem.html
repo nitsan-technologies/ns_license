@@ -1,0 +1,12 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<span class="toolbar-item-icon" title="{title}" aria-hidden="true">
+    <core:icon identifier="ns-license-status-bell" size="small" alternativeMarkupIdentifier="inline" />
+</span>
+<span class="toolbar-item-title">{title}</span>
+<span class="toolbar-item-name visually-hidden" data-ns-license-status-label>{accessibleName}</span>
+<f:if condition="{showBadge}">
+    <span class="toolbar-item-badge badge badge-pill badge-danger" data-ns-license-status-badge aria-hidden="true">{badgeLabel}</span>
+</f:if>
+</html>

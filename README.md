@@ -18,6 +18,7 @@
 * **Get New License** right from the backend — pick any T3Planet product and start a **free 30‑day trial** (email OTP) or **buy a license** via secure t3planet.shop checkout (Pabbly), then activate the emailed key  
 * Extend trial licenses when available  
 * Works with free **EXT:ns_t3af** license keys (Packagist install; license registration only)
+* **Status** — toolbar bell + Status tab for per-installation service state (system maintainers only)
 
 ## Requirements
 

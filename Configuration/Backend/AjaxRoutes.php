@@ -2,6 +2,7 @@
 
 use NITSAN\NsLicense\Controller\AllLicensesAjaxController;
 use NITSAN\NsLicense\Controller\NsLicenseModuleController;
+use NITSAN\NsLicense\Controller\StatusAjaxController;
 
 /**
  * Every route inherits the license module permission (systemMaintainer).
@@ -83,6 +84,38 @@ return [
     'activate_license' => [
         'path' => '/license/activate-license',
         'target' => NsLicenseModuleController::class . '::activateLicenseAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+    ],
+    'status_dropdown' => [
+        'path' => '/license/status-dropdown',
+        'target' => StatusAjaxController::class . '::dropdownAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+        'parameters' => ['skipSessionUpdate' => 1],
+    ],
+    'status_list' => [
+        'path' => '/license/status-list',
+        'target' => StatusAjaxController::class . '::listAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+        'parameters' => ['skipSessionUpdate' => 1],
+    ],
+    'status_mark_read' => [
+        'path' => '/license/status-mark-read',
+        'target' => StatusAjaxController::class . '::markReadAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+    ],
+    'status_mark_all_read' => [
+        'path' => '/license/status-mark-all-read',
+        'target' => StatusAjaxController::class . '::markAllReadAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+    ],
+    'status_dismiss' => [
+        'path' => '/license/status-dismiss',
+        'target' => StatusAjaxController::class . '::dismissAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+    ],
+    'status_snooze' => [
+        'path' => '/license/status-snooze',
+        'target' => StatusAjaxController::class . '::snoozeAction',
         'inheritAccessFromModule' => $inheritAccessFromModule,
     ],
 ];

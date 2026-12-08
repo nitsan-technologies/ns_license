@@ -42,3 +42,20 @@ CREATE TABLE ns_sync_registry (
 	PRIMARY KEY (uid),
 	UNIQUE KEY data_type (data_type)
 );
+
+--
+-- Per-backend-user Status notification state (read / dismissed / snoozed)
+--
+CREATE TABLE ns_license_status_state (
+	uid int(11) NOT NULL auto_increment,
+	backend_user_id int(11) DEFAULT '0' NOT NULL,
+	notification_id varchar(190) DEFAULT '' NOT NULL,
+	is_read smallint(5) unsigned DEFAULT '0' NOT NULL,
+	is_dismissed smallint(5) unsigned DEFAULT '0' NOT NULL,
+	snoozed_until int(11) DEFAULT '0' NOT NULL,
+	crdate int(11) DEFAULT '0' NOT NULL,
+	tstamp int(11) DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY user_notification (backend_user_id, notification_id),
+	KEY backend_user (backend_user_id)
+);

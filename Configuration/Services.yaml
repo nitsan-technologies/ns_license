@@ -14,6 +14,12 @@ services:
         method: 'executeOnSignal'
         event: TYPO3\CMS\Core\Package\Event\BeforePackageActivationEvent
 
+  NITSAN\NsLicense\EventListener\StatusFeedOnBackendLoginListener:
+    tags:
+      - name: event.listener
+        identifier: 'ns-license-status-feed-on-login'
+        event: TYPO3\CMS\Core\Authentication\Event\AfterUserLoggedInEvent
+
   NITSAN\NsLicense\Controller\NsLicenseModuleController:
     arguments:
       $moduleTemplateFactory: '@TYPO3\CMS\Backend\Template\ModuleTemplateFactory'
@@ -39,4 +45,10 @@ services:
     public: true
 
   NITSAN\NsLicense\Controller\AllLicensesAjaxController:
+    public: true
+
+  NITSAN\NsLicense\Controller\StatusAjaxController:
+    public: true
+
+  NITSAN\NsLicense\Toolbar\StatusToolbarItem:
     public: true

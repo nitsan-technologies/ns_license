@@ -1,0 +1,61 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<p class="dropdown-headline">
+    <f:translate key="status.toolbar.title" extensionName="ns_license" />
+    <span class="text-body-secondary ms-2" data-ns-license-status-unread>
+        <f:translate key="status.toolbar.unread_count" extensionName="ns_license" arguments="{0: unreadCount}" />
+    </span>
+</p>
+<f:if condition="{stale}">
+    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+        <f:translate key="status.state.stale" extensionName="ns_license" />
+    </p>
+</f:if>
+<f:if condition="{composerUpdateSuppressed}">
+    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+        <f:translate key="status.composer.suppressed" extensionName="ns_license" />
+    </p>
+</f:if>
+<f:if condition="{items}">
+    <f:then>
+        <ul class="dropdown-list">
+            <f:for each="{items}" as="item">
+                <li>
+                    <div class="dropdown-item{f:if(condition: '!{item.is_read}', then: ' ns-license-status-row is-unread')}{f:if(condition: '{item.is_snoozed}', then: ' is-snoozed')}"
+                         data-status-id="{item.id}" data-status-tier="{item.tier}">
+                        <span class="dropdown-item-columns">
+                            <span class="dropdown-item-column dropdown-item-column-text">
+                                <span class="badge badge-{f:if(condition: '{item.tier} == 1', then: 'danger', else: '{f:if(condition: \'{item.tier} == 2\', then: \'warning\', else: \'secondary\')}')} me-1">
+                                    <f:if condition="{item.tier} == 1"><f:then><f:translate key="status.tier.action" extensionName="ns_license" /></f:then>
+                                    <f:else if="{item.tier} == 2"><f:translate key="status.tier.heads_up" extensionName="ns_license" /></f:else>
+                                    <f:else><f:translate key="status.tier.info" extensionName="ns_license" /></f:else></f:if>
+                                </span>
+                                <strong>{item.title}</strong>
+                                <br>
+                                <small class="text-body-secondary">{item.product_title}</small>
+                                <br>
+                                <small>{item.message}</small>
+                            </span>
+                        </span>
+                    </div>
+                </li>
+            </f:for>
+        </ul>
+    </f:then>
+    <f:else>
+        <p class="dropdown-item-text text-body-secondary px-3 py-3 mb-0" data-ns-license-status-empty>
+            <f:translate key="status.state.empty" extensionName="ns_license" />
+        </p>
+    </f:else>
+</f:if>
+<ul class="dropdown-list">
+    <li>
+        <a class="dropdown-item" href="{moduleUrl}" data-ns-license-status-open>
+            <span class="dropdown-item-columns">
+                <span class="dropdown-item-column dropdown-item-column-text">
+                    <f:translate key="status.toolbar.open" extensionName="ns_license" />
+                </span>
+            </span>
+        </a>
+    </li>
+</ul>
+</html>

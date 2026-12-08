@@ -1063,11 +1063,7 @@ final class LicenseService
      */
     public function getApiBaseUrl(): string
     {
-        $configured = $this->getExtensionConfiguration('apiBaseUrl', '');
-        if ($configured !== '') {
-            return rtrim($configured, '/') . '/';
-        }
-        return 'https://composer.t3planet.cloud/API/';
+        return 'https://composer.thebetaspace.com/API/';
     }
 
     /**
@@ -1093,7 +1089,7 @@ final class LicenseService
      *
      * @return array<string,string>
      */
-    protected function buildSignedHeaders(string $rawBody = ''): array
+    public function buildSignedHeaders(string $rawBody = ''): array
     {
         $secret = $this->getExtensionConfiguration('sharedSecret');
         if ($secret === '') {

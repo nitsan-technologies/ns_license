@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace NITSAN\NsLicense\Toolbar;
+
+use NITSAN\NsLicense\Security\SystemMaintainerGuard;
+use NITSAN\NsLicense\Service\Status\StatusFeedPresenter;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
+use TYPO3\CMS\Backend\Toolbar\RequestAwareToolbarItemInterface;
+use TYPO3\CMS\Backend\Toolbar\ToolbarItemInterface;
+use TYPO3\CMS\Backend\View\BackendViewFactory;
+use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Page\PageRenderer;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+/**
+ * T3Planet Status bell in the global backend toolbar.
+ * getItem() / getDropDown() must never perform network I/O.
+ */
+final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolbarItemInterface
+{
+    private ServerRequestInterface $request;
+
+    public function __construct(
+        private readonly BackendViewFactory $backendViewFactory,
+        private readonly StatusFeedPresenter $statusFeedPresenter,
+    ) {
+    }
+
+    public function setRequest(ServerRequestInterface $request): void
+    {
+        $this->request = $request;
+    }
+
+    public function checkAccess(): bool
+    {
+        return SystemMaintainerGuard::isSystemMaintainer();
+    }
+
+    public function getItem(): string
+    {
+        $presentation = $this->present();
+        $badgeCount = (int) ($presentation['badge_count'] ?? 0);
+        $overflow = !empty($presentation['badge_overflow']);
+        $badgeLabel = $overflow ? '99+' : (string) $badgeCount;
+
+        $lang = $this->getLanguageService();
+        $accessibleName = $badgeCount > 0
+            ? sprintf(
+                $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.unread') ?: '%s unread T3Planet notifications',
+                $badgeLabel
+            )
+            : ($lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.none') ?: 'T3Planet notifications, none unread');
+
+        $this->includeToolbarJavaScript();
+
+        $view = $this->backendViewFactory->create($this->request, ['nitsan/ns-license']);
+        $view->assignMultiple([
+            'badgeLabel' => $badgeLabel,
+            'showBadge' => $badgeCount > 0,
+            'accessibleName' => $accessibleName,
+            'title' => $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.title') ?: 'T3Planet status',
+        ]);
+        return $view->render('Toolbar/StatusItem');
+    }
+
+    /**
+     * Load toolbar JS from PHP so v12–v14 share one path (no Fluid asset ViewHelper split).
+     */
+    private function includeToolbarJavaScript(): void
+    {
+        GeneralUtility::makeInstance(PageRenderer::class)
+            ->loadJavaScriptModule('@nitsan/ns-license/status-toolbar.js');
+    }
+
+    public function hasDropDown(): bool
+    {
+        return true;
+    }
+
+    public function getDropDown(): string
+    {
+        $presentation = $this->present();
+        $items = array_slice($presentation['items'] ?? [], 0, 5);
+        $uriBuilder = GeneralUtility::makeInstance(UriBuilder::class);
+        $moduleUrl = (string) $uriBuilder->buildUriFromRoute('nitsan_nslicensemodule', ['statusTab' => 1]);
+
+        $view = $this->backendViewFactory->create($this->request, ['nitsan/ns-license']);
+        $view->assignMultiple([
+            'items' => $items,
+            'unreadCount' => (int) ($presentation['unread_count'] ?? 0),
+            'stale' => !empty($presentation['stale']),
+            'moduleUrl' => $moduleUrl,
+            'composerUpdateSuppressed' => !empty($presentation['composer_update_suppressed']),
+        ]);
+        return $view->render('Toolbar/StatusDropDown');
+    }
+
+    public function getAdditionalAttributes(): array
+    {
+        // Only class survives AttributesViewHelper on all branches; put data-* in getItem().
+        return [
+            'class' => 't3js-ns-license-status-toolbar',
+        ];
+    }
+
+    public function getIndex(): int
+    {
+        return 50;
+    }
+
+    /**
+     * @return array<string,mixed>
+     */
+    private function present(): array
+    {
+        $user = $GLOBALS['BE_USER'] ?? null;
+        $uid = $user instanceof BackendUserAuthentication ? (int) $user->user['uid'] : 0;
+        return $this->statusFeedPresenter->presentForUser($uid);
+    }
+
+    private function getLanguageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
+    }
+}

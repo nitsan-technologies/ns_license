@@ -1,0 +1,59 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
+      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
+      data-namespace-typo3-fluid="true">
+<div class="ns-license-status-tab"
+     data-status-root
+     data-label-remind="{f:translate(key: 'status.action.remind', extensionName: 'ns_license')}"
+     data-label-dismiss="{f:translate(key: 'status.action.dismiss', extensionName: 'ns_license')}"
+     data-label-details="{f:translate(key: 'status.action.details', extensionName: 'ns_license')}"
+     data-label-empty="{f:translate(key: 'status.state.empty', extensionName: 'ns_license')}"
+     data-label-stale="{f:translate(key: 'status.state.stale', extensionName: 'ns_license')}"
+     data-label-composer="{f:translate(key: 'status.composer.suppressed', extensionName: 'ns_license')}"
+     data-label-self-clear="{f:translate(key: 'status.self_clear', extensionName: 'ns_license')}">
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 ns-license-status-controls">
+        <div class="btn-group" role="group" aria-label="{f:translate(key: 'status.filter.label', extensionName: 'ns_license')}">
+            <button type="button" class="btn btn-default is-active" data-status-filter="needs" aria-pressed="true">
+                <f:translate key="status.filter.needs" extensionName="ns_license" />
+                <span class="badge badge-pill" data-status-count-needs>0</span>
+            </button>
+            <button type="button" class="btn btn-default" data-status-filter="unread" aria-pressed="false">
+                <f:translate key="status.filter.unread" extensionName="ns_license" />
+                <span class="badge badge-pill" data-status-count-unread>0</span>
+            </button>
+            <button type="button" class="btn btn-default" data-status-filter="all" aria-pressed="false">
+                <f:translate key="status.filter.all" extensionName="ns_license" />
+                <span class="badge badge-pill" data-status-count-all>0</span>
+            </button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <input type="search" class="form-control form-control-sm" style="min-width:12rem"
+                   data-status-search
+                   placeholder="{f:translate(key: 'status.filter.search', extensionName: 'ns_license')}" />
+            <select class="form-select form-select-sm" data-status-product style="min-width:10rem">
+                <option value=""><f:translate key="status.filter.product_all" extensionName="ns_license" /></option>
+            </select>
+            <button type="button" class="btn btn-default btn-sm" data-status-mark-all>
+                <f:translate key="status.action.mark_all_read" extensionName="ns_license" />
+            </button>
+        </div>
+    </div>
+
+    <div class="alert alert-notice d-none" data-status-stale-banner role="status"></div>
+    <div class="alert alert-notice d-none" data-status-composer-banner role="status"></div>
+
+    <div class="ns-license-status-skeleton d-none" data-status-loading aria-hidden="true">
+        <div class="placeholder-glow">
+            <span class="placeholder col-12 mb-2"></span>
+            <span class="placeholder col-10 mb-2"></span>
+            <span class="placeholder col-8"></span>
+        </div>
+    </div>
+
+    <div class="ns-license-status-list" data-status-list role="list"></div>
+    <div class="text-center text-muted py-5 d-none" data-status-empty>
+        <core:icon identifier="actions-check" size="default" />
+        <p class="mt-2 mb-0" data-status-empty-text></p>
+    </div>
+</div>
+</html>

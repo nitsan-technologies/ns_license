@@ -3792,3 +3792,16 @@ button.catalog-hero__wordmark.catalog-card__media-btn {
   background: #f3f4f6;
   background: var(--typo3-surface-container-low, light-dark(#f3f4f6, #2a2a2a));
 }
+
+/* Status tab (module). Toolbar item uses core Topbar markup — no toolbar CSS overrides. */
+.ns-license-status-row.is-unread,
+.ns-license-status-card.is-unread {
+  background: color-mix(in srgb, var(--typo3-component-primary-color, #1976d2) 8%, transparent);
+  border-left: 3px solid var(--typo3-component-primary-color, #1976d2);
+}
+.ns-license-status-card.is-snoozed {
+  opacity: 0.72;
+}
+.ns-license-status-controls .btn.is-active {
+  font-weight: 600;
+}
