@@ -64,6 +64,18 @@ final class StatusFeedPresenter
     {
         $cache = $this->cacheService->get();
         $rawItems = is_array($cache['items'] ?? null) ? $cache['items'] : [];
+        $eligibleIds = [];
+        foreach ($rawItems as $raw) {
+            if (!is_array($raw)) {
+                continue;
+            }
+            $id = (string) ($raw['id'] ?? '');
+            if ($id !== '') {
+                $eligibleIds[] = $id;
+            }
+        }
+        // First sighting clock for "clear older than today" (feed timestamps reset on each fetch).
+        $this->stateRepository->ensureFirstSeen($backendUserId, $eligibleIds);
         $states = $this->stateRepository->getStatesForUser($backendUserId);
         $composerMode = Environment::isComposerMode();
         $offersEnabled = $this->isOffersEnabled();
@@ -90,6 +102,13 @@ final class StatusFeedPresenter
                 continue;
             }
 
+            $state = $states[$id] ?? ['is_read' => 0, 'is_dismissed' => 0, 'snoozed_until' => 0, 'crdate' => 0];
+            $isDismissed = (int) $state['is_dismissed'] === 1;
+            // Cleared/dismissed items leave the inbox entirely.
+            if ($isDismissed) {
+                continue;
+            }
+
             $raw = $this->localizeItem($raw, $type);
 
             if ($composerMode && in_array($type, self::UPDATE_TYPES, true)) {
@@ -102,13 +121,6 @@ final class StatusFeedPresenter
                 }
             }
 
-            $state = $states[$id] ?? ['is_read' => 0, 'is_dismissed' => 0, 'snoozed_until' => 0];
-            if ((int) $state['is_dismissed'] === 1) {
-                $raw['dismissed'] = true;
-                // Default views hide dismissed; still available under All with filter.
-                continue;
-            }
-
             $snoozedUntil = (int) $state['snoozed_until'];
             $isSnoozed = $snoozedUntil > $now;
             $isRead = (int) $state['is_read'] === 1 || $isSnoozed;
@@ -118,7 +130,8 @@ final class StatusFeedPresenter
             $raw['is_read'] = $isRead;
             $raw['is_snoozed'] = $isSnoozed;
             $raw['snoozed_until'] = $snoozedUntil;
-            $raw['needs_action'] = $tier === 1 || $tier === 2;
+            $raw['dismissed'] = false;
+            $raw['needs_action'] = ($tier === 1 || $tier === 2);
             $raw['counts_for_badge'] = !$isRead && !$isSnoozed && ($tier === 1 || $tier === 2);
             $items[] = $raw;
         }
@@ -154,6 +167,43 @@ final class StatusFeedPresenter
             'composer_mode' => $composerMode,
             'composer_update_suppressed' => $composerUpdateSuppressed,
             'offers_enabled' => $offersEnabled,
+        ];
+    }
+
+    /**
+     * Dismiss notifications first seen before local start-of-today.
+     * Same-day items are kept so users do not miss fresh alerts.
+     *
+     * @return array{cleared: int, kept_today: int}
+     */
+    public function clearOlderThanToday(int $backendUserId): array
+    {
+        $presentation = $this->presentForUser($backendUserId);
+        $states = $this->stateRepository->getStatesForUser($backendUserId);
+        $startOfToday = (new \DateTimeImmutable('today'))->getTimestamp();
+        $toClear = [];
+        $keptToday = 0;
+
+        foreach ($presentation['items'] as $item) {
+            $id = trim((string) ($item['id'] ?? ''));
+            if ($id === '') {
+                continue;
+            }
+            $firstSeen = (int) ($states[$id]['crdate'] ?? 0);
+            if ($firstSeen <= 0) {
+                $firstSeen = time();
+            }
+            if ($firstSeen >= $startOfToday) {
+                $keptToday++;
+                continue;
+            }
+            $toClear[] = $id;
+        }
+
+        $cleared = $this->stateRepository->dismissMany($backendUserId, $toClear);
+        return [
+            'cleared' => $cleared,
+            'kept_today' => $keptToday,
         ];
     }
 

@@ -50,10 +50,10 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
         $lang = $this->getLanguageService();
         $accessibleName = $badgeCount > 0
             ? sprintf(
-                $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.unread') ?: '%s unread T3Planet notifications',
+                $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.unread') ?: '%s unread licence alerts',
                 $badgeLabel
             )
-            : ($lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.none') ?: 'T3Planet notifications, none unread');
+            : ($lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.none') ?: 'Licence alerts, none unread');
 
         $this->includeToolbarJavaScript();
 
@@ -62,7 +62,7 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
             'badgeLabel' => $badgeLabel,
             'showBadge' => $badgeCount > 0,
             'accessibleName' => $accessibleName,
-            'title' => $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.title') ?: 'T3Planet status',
+            'title' => $lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.title') ?: 'Licence alerts',
         ]);
         return $view->render('Toolbar/StatusItem');
     }

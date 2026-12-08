@@ -1574,13 +1574,13 @@
                 <source>Service state for T3Planet products on this installation</source>
             </trans-unit>
             <trans-unit id="status.toolbar.title">
-                <source>T3Planet status</source>
+                <source>Licence alerts</source>
             </trans-unit>
             <trans-unit id="status.toolbar.unread">
-                <source>%s unread T3Planet notifications</source>
+                <source>%s unread licence alerts</source>
             </trans-unit>
             <trans-unit id="status.toolbar.none">
-                <source>T3Planet notifications, none unread</source>
+                <source>Licence alerts, none unread</source>
             </trans-unit>
             <trans-unit id="status.toolbar.unread_count">
                 <source>%s unread</source>
@@ -1617,6 +1617,18 @@
             </trans-unit>
             <trans-unit id="status.action.mark_all_read">
                 <source>Mark all read</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older">
+                <source>Delete older</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm">
+                <source>Delete all notifications from before today? Items first seen today are kept so you do not miss them.</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm_btn">
+                <source>Delete</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_done">
+                <source>Deleted %d older notification(s). Kept %d from today.</source>
             </trans-unit>
             <trans-unit id="status.action.remind">
                 <source>Remind me in 7 days</source>

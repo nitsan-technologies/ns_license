@@ -113,9 +113,9 @@ return [
         'target' => StatusAjaxController::class . '::dismissAction',
         'inheritAccessFromModule' => $inheritAccessFromModule,
     ],
-    'status_snooze' => [
-        'path' => '/license/status-snooze',
-        'target' => StatusAjaxController::class . '::snoozeAction',
+    'status_clear_older' => [
+        'path' => '/license/status-clear-older',
+        'target' => StatusAjaxController::class . '::clearOlderAction',
         'inheritAccessFromModule' => $inheritAccessFromModule,
     ],
 ];

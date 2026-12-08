@@ -1760,7 +1760,7 @@ document.addEventListener('click', (e) => {
   }
 
   // Leaving detail when switching module tabs.
-  if (e.target.closest('.ns-license-nav-tabs .nav-link, .t3js-catalog-tab, #my-extensions-tab')) {
+  if (e.target.closest('.ns-license-nav-tabs .nav-link, .t3js-catalog-tab, #my-extensions-tab, #all-licenses-tab, #status-tab')) {
     const view = document.getElementById(VIEW_ID);
     if (view && !view.classList.contains('d-none')) {
       toggleDetailMode(false);
@@ -1843,11 +1843,6 @@ document.addEventListener('click', (e) => {
   }
   e.preventDefault();
 
-  const view = document.getElementById(VIEW_ID);
-  if (!view) {
-    return;
-  }
-
   const extensionKey = trigger.dataset.extensionKey || '';
   const pane = trigger.closest('.tab-pane');
   const script = pane?.querySelector('.catalog-items-json')
@@ -1872,7 +1867,33 @@ document.addEventListener('click', (e) => {
     listItem.catalogSection = tabFromScript || tabFromPane || '';
   }
 
-  // Loader first, then content after detail data is ready.
+  openProductDetail(extensionKey, listItem || {});
+});
+
+// Status tab Details → product detail for new_version signals.
+document.addEventListener('ns-license-status-action', (e) => {
+  const detail = e.detail || {};
+  if (detail.target !== 'product_detail') {
+    return;
+  }
+  const key = String(detail.params?.extension_key || '').trim();
+  if (!key) {
+    return;
+  }
+  openProductDetail(key, {});
+});
+
+/**
+ * Open the product detail overlay for an extension key (catalog click or Status deep-link).
+ * @param {string} extensionKey
+ * @param {object} [fallback]
+ */
+function openProductDetail(extensionKey, fallback = {}) {
+  const view = document.getElementById(VIEW_ID);
+  if (!view || !extensionKey) {
+    return;
+  }
+
   setModuleLoader(true);
   const list = document.querySelector(LIST_SELECTOR);
   const header = document.querySelector(HEADER_SELECTOR);
@@ -1887,9 +1908,9 @@ document.addEventListener('click', (e) => {
   view.setAttribute('hidden', 'hidden');
   view.setAttribute('aria-hidden', 'true');
 
-  loadFullProductDetail(extensionKey, listItem || {})
+  loadFullProductDetail(extensionKey, fallback || {})
     .then((fullItem) => {
-      const item = fullItem || listItem;
+      const item = fullItem || (fallback && Object.keys(fallback).length ? fallback : null);
       if (!item) {
         if (list) {
           list.classList.remove('d-none');
@@ -1905,7 +1926,7 @@ document.addEventListener('click', (e) => {
     .finally(() => {
       setModuleLoader(false);
     });
-});
+}
 
 /**
  * @param {string} extensionKey

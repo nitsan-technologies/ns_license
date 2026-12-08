@@ -1975,16 +1975,16 @@
                 <target>Servicezustand der T3Planet-Produkte auf dieser Installation</target>
             </trans-unit>
             <trans-unit id="status.toolbar.title">
-                <source>T3Planet status</source>
-                <target>T3Planet-Status</target>
+                <source>Licence alerts</source>
+                <target>Lizenzhinweise</target>
             </trans-unit>
             <trans-unit id="status.toolbar.unread">
-                <source>%s unread T3Planet notifications</source>
-                <target>%s ungelesene T3Planet-Hinweise</target>
+                <source>%s unread licence alerts</source>
+                <target>%s ungelesene Lizenzhinweise</target>
             </trans-unit>
             <trans-unit id="status.toolbar.none">
-                <source>T3Planet notifications, none unread</source>
-                <target>T3Planet-Hinweise, keine ungelesen</target>
+                <source>Licence alerts, none unread</source>
+                <target>Lizenzhinweise, keine ungelesen</target>
             </trans-unit>
             <trans-unit id="status.toolbar.unread_count">
                 <source>%s unread</source>
@@ -2033,6 +2033,22 @@
             <trans-unit id="status.action.mark_all_read">
                 <source>Mark all read</source>
                 <target>Alle als gelesen markieren</target>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older">
+                <source>Delete older</source>
+                <target>Ältere löschen</target>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm">
+                <source>Delete all notifications from before today? Items first seen today are kept so you do not miss them.</source>
+                <target>Alle Benachrichtigungen von vor heute löschen? Heute erstmals gesehene Einträge bleiben erhalten, damit nichts verpasst wird.</target>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm_btn">
+                <source>Delete</source>
+                <target>Löschen</target>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_done">
+                <source>Deleted %d older notification(s). Kept %d from today.</source>
+                <target>%d ältere Benachrichtigung(en) gelöscht. %d von heute behalten.</target>
             </trans-unit>
             <trans-unit id="status.action.remind">
                 <source>Remind me in 7 days</source>

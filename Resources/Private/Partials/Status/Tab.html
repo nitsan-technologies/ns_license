@@ -1,15 +1,15 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers"
-      xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers"
       data-namespace-typo3-fluid="true">
 <div class="ns-license-status-tab"
      data-status-root
-     data-label-remind="{f:translate(key: 'status.action.remind', extensionName: 'ns_license')}"
      data-label-dismiss="{f:translate(key: 'status.action.dismiss', extensionName: 'ns_license')}"
      data-label-details="{f:translate(key: 'status.action.details', extensionName: 'ns_license')}"
-     data-label-empty="{f:translate(key: 'status.state.empty', extensionName: 'ns_license')}"
+     data-label-clear-older="{f:translate(key: 'status.action.clear_older', extensionName: 'ns_license')}"
+     data-label-clear-older-confirm="{f:translate(key: 'status.action.clear_older_confirm', extensionName: 'ns_license')}"
+     data-label-clear-older-confirm-btn="{f:translate(key: 'status.action.clear_older_confirm_btn', extensionName: 'ns_license')}"
+     data-label-clear-older-done="{f:translate(key: 'status.action.clear_older_done', extensionName: 'ns_license')}"
      data-label-stale="{f:translate(key: 'status.state.stale', extensionName: 'ns_license')}"
-     data-label-composer="{f:translate(key: 'status.composer.suppressed', extensionName: 'ns_license')}"
-     data-label-self-clear="{f:translate(key: 'status.self_clear', extensionName: 'ns_license')}">
+     data-label-composer="{f:translate(key: 'status.composer.suppressed', extensionName: 'ns_license')}">
 
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 ns-license-status-controls">
         <div class="btn-group" role="group" aria-label="{f:translate(key: 'status.filter.label', extensionName: 'ns_license')}">
@@ -36,6 +36,9 @@
             <button type="button" class="btn btn-default btn-sm" data-status-mark-all>
                 <f:translate key="status.action.mark_all_read" extensionName="ns_license" />
             </button>
+            <button type="button" class="btn btn-default btn-sm" data-status-clear-older>
+                <f:translate key="status.action.clear_older" extensionName="ns_license" />
+            </button>
         </div>
     </div>
 
@@ -51,9 +54,5 @@
     </div>
 
     <div class="ns-license-status-list" data-status-list role="list"></div>
-    <div class="text-center text-muted py-5 d-none" data-status-empty>
-        <core:icon identifier="actions-check" size="default" />
-        <p class="mt-2 mb-0" data-status-empty-text></p>
-    </div>
 </div>
 </html>

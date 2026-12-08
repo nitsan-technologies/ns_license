@@ -16,7 +16,7 @@ final class StatusStateRepository
     public const RETENTION_DAYS = 90;
 
     /**
-     * @return array<string, array{is_read:int, is_dismissed:int, snoozed_until:int}>
+     * @return array<string, array{is_read:int, is_dismissed:int, snoozed_until:int, crdate:int}>
      */
     public function getStatesForUser(int $backendUserId): array
     {
@@ -25,7 +25,7 @@ final class StatusStateRepository
         }
 
         $qb = $this->getConnection()->createQueryBuilder();
-        $rows = $qb->select('notification_id', 'is_read', 'is_dismissed', 'snoozed_until')
+        $rows = $qb->select('notification_id', 'is_read', 'is_dismissed', 'snoozed_until', 'crdate')
             ->from('ns_license_status_state')
             ->where(
                 $qb->expr()->eq('backend_user_id', $qb->createNamedParameter($backendUserId, Connection::PARAM_INT))
@@ -43,9 +43,43 @@ final class StatusStateRepository
                 'is_read' => (int) ($row['is_read'] ?? 0),
                 'is_dismissed' => (int) ($row['is_dismissed'] ?? 0),
                 'snoozed_until' => (int) ($row['snoozed_until'] ?? 0),
+                'crdate' => (int) ($row['crdate'] ?? 0),
             ];
         }
         return $map;
+    }
+
+    /**
+     * Record first sighting of feed IDs without changing read/dismiss flags.
+     * Used so "clear older" can protect notifications first seen today.
+     *
+     * @param list<string> $notificationIds
+     */
+    public function ensureFirstSeen(int $backendUserId, array $notificationIds): void
+    {
+        foreach ($notificationIds as $id) {
+            $id = trim((string) $id);
+            if ($id !== '') {
+                $this->ensureRow($backendUserId, $id);
+            }
+        }
+    }
+
+    /**
+     * @param list<string> $notificationIds
+     */
+    public function dismissMany(int $backendUserId, array $notificationIds): int
+    {
+        $count = 0;
+        foreach ($notificationIds as $id) {
+            $id = trim((string) $id);
+            if ($id === '') {
+                continue;
+            }
+            $this->dismiss($backendUserId, $id);
+            $count++;
+        }
+        return $count;
     }
 
     public function markRead(int $backendUserId, string $notificationId): void

@@ -123,37 +123,19 @@ final class StatusAjaxController
         return new JsonResponse(['success' => false, 'message' => 'Item not found'], 404);
     }
 
-    public function snoozeAction(ServerRequestInterface $request): ResponseInterface
+    public function clearOlderAction(ServerRequestInterface $request): ResponseInterface
     {
         $deny = SystemMaintainerGuard::denyAsJson();
         if ($deny !== null) {
             return $deny;
         }
 
-        $payload = $this->jsonBody($request);
-        $id = trim((string) ($payload['id'] ?? ''));
-        if ($id === '') {
-            return new JsonResponse(['success' => false, 'message' => 'Missing id'], 400);
-        }
-
-        $presentation = $this->presenter->presentForUser($this->backendUserId());
-        foreach ($presentation['items'] as $item) {
-            if ((string) ($item['id'] ?? '') !== $id) {
-                continue;
-            }
-            $tier = (int) ($item['tier'] ?? 0);
-            if ($tier === 1 || empty($item['snoozable'])) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'This item cannot be snoozed.',
-                ], 409);
-            }
-            $until = time() + (7 * 86400);
-            $this->stateRepository->snooze($this->backendUserId(), $id, $until);
-            return new JsonResponse(['success' => true, 'snoozed_until' => $until]);
-        }
-
-        return new JsonResponse(['success' => false, 'message' => 'Item not found'], 404);
+        $result = $this->presenter->clearOlderThanToday($this->backendUserId());
+        return new JsonResponse([
+            'success' => true,
+            'cleared' => $result['cleared'],
+            'kept_today' => $result['kept_today'],
+        ]);
     }
 
     /**

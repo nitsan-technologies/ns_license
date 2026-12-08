@@ -20,7 +20,7 @@ function correctRoles() {
     if (menu && menu.getAttribute('role') === 'menu') {
       menu.setAttribute('role', 'region');
       if (!menu.getAttribute('aria-label')) {
-        menu.setAttribute('aria-label', 'T3Planet status');
+        menu.setAttribute('aria-label', 'Licence alerts');
       }
     }
   });
@@ -45,8 +45,8 @@ async function refreshBadge() {
       const label = data.badge_overflow ? '99+' : String(count);
       if (labelEl) {
         labelEl.textContent = count > 0
-          ? `${label} unread T3Planet notifications`
-          : 'T3Planet notifications, none unread';
+          ? `${label} unread licence alerts`
+          : 'Licence alerts, none unread';
       }
       if (count <= 0) {
         badge?.remove();

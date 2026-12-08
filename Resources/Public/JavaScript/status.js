@@ -3,6 +3,9 @@
  */
 import AjaxRequest from '@typo3/core/ajax/ajax-request.js';
 import Notification from '@typo3/backend/notification.js';
+import Modal from '@typo3/backend/modal.js';
+import Severity from '@typo3/backend/severity.js';
+import DeferredAction from '@typo3/backend/action-button/deferred-action.js';
 
 function qs(root, sel) {
   return root.querySelector(sel);
@@ -12,21 +15,11 @@ function qsa(root, sel) {
   return [...root.querySelectorAll(sel)];
 }
 
-function tierClass(tier) {
-  if (tier === 1) return 'danger';
-  if (tier === 2) return 'warning';
-  return 'secondary';
-}
-
-function tierLabel(tier) {
-  if (tier === 1) return 'Action needed';
-  if (tier === 2) return 'Heads-up';
-  return 'Info';
-}
-
 function filterItems(items, filter, query, product) {
   const q = (query || '').toLowerCase().trim();
   return items.filter((item) => {
+    // Dismissed/cleared items are omitted server-side; keep a client guard.
+    if (item.dismissed) return false;
     if (filter === 'needs' && !item.needs_action) return false;
     if (filter === 'unread' && item.is_read) return false;
     if (product && item.product !== product) return false;
@@ -64,8 +57,6 @@ function groupItems(items) {
 
 function renderList(root, presentation) {
   const list = qs(root, '[data-status-list]');
-  const empty = qs(root, '[data-status-empty]');
-  const emptyText = qs(root, '[data-status-empty-text]');
   const loading = qs(root, '[data-status-loading]');
   const filter = root.dataset.activeFilter || 'needs';
   const query = qs(root, '[data-status-search]')?.value || '';
@@ -112,13 +103,8 @@ function renderList(root, presentation) {
   list.innerHTML = '';
 
   if (!rows.length) {
-    empty?.classList.remove('d-none');
-    if (emptyText) {
-      emptyText.textContent = root.dataset.labelEmpty || 'Nothing needs your attention';
-    }
     return;
   }
-  empty?.classList.add('d-none');
 
   rows.forEach((row) => {
     const el = document.createElement('article');
@@ -131,21 +117,18 @@ function renderList(root, presentation) {
       return;
     }
     if (!row.is_read) el.classList.add('is-unread');
-    if (row.is_snoozed) el.classList.add('is-snoozed', 'opacity-75');
     const actions = [];
     if (row.primary_action?.label) {
       actions.push(`<button type="button" class="btn btn-primary btn-sm" data-status-primary data-target="${escapeAttr(row.primary_action.target || '')}" data-params='${escapeAttr(JSON.stringify(row.primary_action.params || {}))}'>${escapeHtml(row.primary_action.label)}</button>`);
     }
-    actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
+    actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}" data-type="${escapeAttr(row.type || '')}" data-product="${escapeAttr(row.product || '')}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
     if (row.dismissible) {
       actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-dismiss data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelDismiss || 'Dismiss')}</button>`);
     }
+    const productLabel = escapeHtml(row.product_title || row.product || '');
     el.innerHTML = `
-      <div class="d-flex justify-content-between gap-2">
-        <span class="badge badge-${tierClass(Number(row.tier))}">${escapeHtml(tierLabel(Number(row.tier)))}</span>
-        <span class="small text-muted">${escapeHtml(row.product_title || row.product || '')}</span>
-      </div>
-      <h3 class="h6 mt-2 mb-1">${escapeHtml(row.title || '')}</h3>
+      ${productLabel ? `<div class="small text-muted mb-1">${productLabel}</div>` : ''}
+      <h3 class="h6 mt-0 mb-1">${escapeHtml(row.title || '')}</h3>
       <p class="mb-2 small">${escapeHtml(row.message || '')}</p>
       <div class="d-flex flex-wrap gap-2">${actions.join('')}</div>`;
     list.appendChild(el);
@@ -197,6 +180,12 @@ async function postAction(url, body) {
   return data;
 }
 
+const DETAILS_ALL_LICENSES_TYPES = new Set([
+  'licence_lapsed',
+  'licence_expiring',
+  'domain_limit',
+]);
+
 function runPrimaryAction(primaryBtn) {
   if (!primaryBtn) {
     return false;
@@ -216,13 +205,95 @@ function runPrimaryAction(primaryBtn) {
   if (target === 'update' || target === 'domains' || target === 'get_license' || target === 'checkout') {
     myTab?.click();
     if (params.extension_key) {
-      document.dispatchEvent(new CustomEvent('ns-license-status-action', {
-        detail: { target, params },
-      }));
+      // Defer so My Extensions pane is active before deep-link handlers run.
+      queueMicrotask(() => {
+        document.dispatchEvent(new CustomEvent('ns-license-status-action', {
+          detail: { target, params },
+        }));
+      });
     }
     return true;
   }
   return false;
+}
+
+/**
+ * Details navigation differs from primary CTAs for selected signal types.
+ * @param {string} type
+ * @param {string} productKey
+ * @param {HTMLElement|null} primaryBtn
+ * @returns {boolean}
+ */
+function runDetailsAction(type, productKey, primaryBtn) {
+  if (DETAILS_ALL_LICENSES_TYPES.has(type)) {
+    const allLicensesTab = document.getElementById('all-licenses-tab');
+    if (allLicensesTab) {
+      allLicensesTab.click();
+      return true;
+    }
+    Notification.warning('Status', 'Open the All Licenses tab to review this licence.');
+    return false;
+  }
+
+  if (type === 'new_version') {
+    const key = String(productKey || '').trim();
+    if (!key) {
+      return runPrimaryAction(primaryBtn);
+    }
+    document.dispatchEvent(new CustomEvent('ns-license-status-action', {
+      detail: {
+        target: 'product_detail',
+        params: { extension_key: key },
+      },
+    }));
+    return true;
+  }
+
+  return runPrimaryAction(primaryBtn);
+}
+
+function escapeCssIdent(value) {
+  if (window.CSS?.escape) {
+    return CSS.escape(value);
+  }
+  return String(value).replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+}
+
+/**
+ * Deep-link Status primary actions into existing Shop UI (domains modal, update, Get License).
+ */
+function handleStatusDeepLink(event) {
+  const detail = event.detail || {};
+  const target = detail.target;
+  const key = String(detail.params?.extension_key || '').trim();
+  if (!key) {
+    return;
+  }
+  const keySel = escapeCssIdent(key);
+
+  if (target === 'domains') {
+    const btn = document.querySelector(`.t3js-domains-modal-trigger[data-ext-key="${keySel}"]`);
+    if (btn) {
+      btn.click();
+    } else {
+      Notification.warning('Status', 'Open My Extensions and use Manage domains for this product.');
+    }
+    return;
+  }
+
+  if (target === 'update') {
+    const domainsBtn = document.querySelector(`.t3js-domains-modal-trigger[data-ext-key="${keySel}"]`);
+    const scope = domainsBtn?.closest('.card, .custom-card, [data-extension-key]') || document;
+    const updateLink = scope.querySelector?.('a.license-activation-latest, .license-activation-latest');
+    if (updateLink) {
+      updateLink.click();
+    } else {
+      Notification.info('Status', 'Use Composer or My Extensions to update this product.');
+    }
+    return;
+  }
+
+  // get_license / checkout are handled in get-license.js (openGetLicenseModal).
 }
 
 function bindStatusTab(root) {
@@ -259,17 +330,54 @@ function bindStatusTab(root) {
     }
   });
 
+  qs(root, '[data-status-clear-older]')?.addEventListener('click', () => {
+    const title = root.dataset.labelClearOlder || 'Delete older';
+    const content = root.dataset.labelClearOlderConfirm
+      || 'Delete all notifications from before today? Items first seen today are kept.';
+    const confirmText = root.dataset.labelClearOlderConfirmBtn || 'Delete';
+
+    Modal.confirm(title, content, Severity.warning, [
+      {
+        text: TYPO3.lang?.['button.cancel'] || TYPO3.lang?.cancel || 'Cancel',
+        trigger() {
+          Modal.dismiss();
+        },
+      },
+      {
+        text: confirmText,
+        btnClass: 'btn-warning',
+        active: true,
+        action: new DeferredAction(async () => {
+          try {
+            const data = await postAction(statusAjaxUrl('status_clear_older'), {});
+            await loadStatus(root);
+            const template = root.dataset.labelClearOlderDone
+              || 'Deleted %d older notification(s). Kept %d from today.';
+            const message = template
+              .replace('%d', String(data?.cleared ?? 0))
+              .replace('%d', String(data?.kept_today ?? 0));
+            Notification.success(title, message);
+          } catch (e) {
+            Notification.error(title, e.message || 'Could not delete older notifications.');
+          }
+        }),
+      },
+    ]);
+  });
+
   root.addEventListener('click', async (event) => {
     const mark = event.target.closest('[data-status-mark-one]');
     if (mark) {
       event.preventDefault();
       const card = mark.closest('.ns-license-status-card');
       const primary = card?.querySelector('[data-status-primary]');
+      const type = mark.getAttribute('data-type') || '';
+      const product = mark.getAttribute('data-product') || '';
       try {
         await postAction(statusAjaxUrl('status_mark_read'), { id: mark.getAttribute('data-id') });
         await loadStatus(root);
-        // Details = mark read, then follow the primary deep-link when present.
-        runPrimaryAction(primary);
+        // Details = mark read, then type-specific navigation (or primary fallback).
+        runDetailsAction(type, product, primary);
       } catch (e) {
         Notification.error('Status', e.message || 'Could not open details.');
       }
@@ -286,17 +394,6 @@ function bindStatusTab(root) {
       }
       return;
     }
-    const snooze = event.target.closest('[data-status-snooze]');
-    if (snooze) {
-      event.preventDefault();
-      try {
-        await postAction(statusAjaxUrl('status_snooze'), { id: snooze.getAttribute('data-id') });
-        await loadStatus(root);
-      } catch (e) {
-        Notification.error('Status', e.message || 'Could not snooze.');
-      }
-      return;
-    }
     const primary = event.target.closest('[data-status-primary]');
     if (primary) {
       event.preventDefault();
@@ -308,6 +405,8 @@ function bindStatusTab(root) {
 }
 
 function boot() {
+  document.addEventListener('ns-license-status-action', handleStatusDeepLink);
+
   const statusPane = document.getElementById('status-pane');
   const root = statusPane?.querySelector('[data-status-root]');
   const statusTab = document.getElementById('status-tab');

@@ -1774,6 +1774,16 @@ document.addEventListener('click', (e) => {
   openGetLicenseModal(trigger.dataset.extensionKey || '', trigger.dataset.glMode || '');
 });
 
+// Status tab primary actions: get_license / checkout → Get License wizard.
+document.addEventListener('ns-license-status-action', (e) => {
+  const detail = e.detail || {};
+  if (detail.target !== 'get_license' && detail.target !== 'checkout') {
+    return;
+  }
+  const key = String(detail.params?.extension_key || '').trim();
+  openGetLicenseModal(key, detail.target === 'checkout' ? 'buy' : '');
+});
+
 /**
  * Open the Get License wizard for an extension key and mode ('trial' | 'buy' | '').
  * Shared by `.t3js-get-license-trigger` clicks and the ?trial= deep link.
