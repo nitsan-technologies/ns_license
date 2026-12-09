@@ -5,7 +5,7 @@ CREATE TABLE ns_product_license (
 	uid int(11) NOT NULL auto_increment,
 	name varchar(50) DEFAULT NULL,
 	email varchar(255) NOT NULL,
-	order_id varchar(50) NOT NULL,
+	order_id varchar(255) NOT NULL,
 	license_key varchar(255) NOT NULL,
 	extension_key varchar(50) NOT NULL,
 	product_link text,

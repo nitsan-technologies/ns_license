@@ -94,7 +94,6 @@ final class LicenseService
                         }
                         if (isset($licenseData['is_life_time'], $licenseData['expiration_date']) && !$licenseData['is_life_time'] && (int)$licenseData['expiration_date'] <= time()) {
                             $this->nsLicenseRepository->markExpired($extData[0]['license_key'],$extKey,'EXPIRED_'.$extData[0]['order_id']);
-                            $this->updateFiles($extFolder, $extKey);
                             return false;
                         }
                         if (!empty($licenseData['status'])) {
@@ -104,12 +103,10 @@ final class LicenseService
                         }
                         if (isset($licenseData['status']) && !$licenseData['status']) {
                             $this->nsLicenseRepository->markExpired($extData[0]['license_key'],$extKey,$extData[0]['order_id'].'EXPIRED_');
-                            $this->updateFiles($extFolder, $extKey);
                             return false;
                         }
                     }
                 } else {
-                    $this->updateFiles($extFolder, $extKey);
                     return false;
                 }
             }
@@ -117,34 +114,6 @@ final class LicenseService
         return true;
     }
 
- 
-    public function updateFiles($extFolder, $extKey = null)
-    {
-        if ($extKey !== 'ns_t3af' && is_dir($extFolder . 'Configuration/Backend') && file_exists($extFolder . 'Configuration/Backend/Modules.php')) {
-            rename($extFolder . 'Configuration/Backend/Modules.php', $extFolder . 'Configuration/Backend/Modules..php');
-        }
-        if (file_exists($extFolder . 'ext_tables.php')) {
-            rename($extFolder . 'ext_tables.php', $extFolder . 'ext_tables..php');
-        }
-        if (file_exists($extFolder . 'Configuration/TCA/Overrides/sys_template.php')) {
-            rename($extFolder . 'Configuration/TCA/Overrides/sys_template.php', $extFolder . 'Configuration/TCA/Overrides/sys_template..php');
-        }
-        if (is_dir($extFolder . 'Resources/Private/Language')) {
-            $languageDir = $extFolder . 'Resources/Private/Language/';
-            $files = scandir($languageDir);
-            if (is_array($files)) {
-                foreach ($files as $file) {
-                    if ($file !== '.' && $file !== '..' && pathinfo($file, PATHINFO_EXTENSION) === 'xlf') {
-                        $oldPath = $languageDir . $file;
-                        $newPath = $languageDir . pathinfo($file, PATHINFO_FILENAME) . '..xlf';
-                        if (file_exists($oldPath) && strpos($file, '..xlf') === false) {
-                            rename($oldPath, $newPath);
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     /**
      *

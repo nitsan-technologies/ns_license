@@ -1971,8 +1971,8 @@
                 <target>Status</target>
             </trans-unit>
             <trans-unit id="license-tabs.status.description">
-                <source>Service state for T3Planet products on this installation</source>
-                <target>Servicezustand der T3Planet-Produkte auf dieser Installation</target>
+                <source>See what needs attention on your licensed products</source>
+                <target>Sehen Sie, was bei Ihren lizenzierten Produkten Aufmerksamkeit braucht</target>
             </trans-unit>
             <trans-unit id="status.toolbar.title">
                 <source>Licence alerts</source>
@@ -2137,8 +2137,8 @@
                 <target>Domain-Limit erreicht</target>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.message">
-                <source>This %s licence is at its domain limit (%s). Free a domain, or move to a larger licence.</source>
-                <target>Diese Lizenz für %s hat das Domain-Limit (%s) erreicht. Geben Sie eine Domain frei oder wechseln Sie zu einer größeren Lizenz.</target>
+                <source>This %s licence is at its domain limit (%s).</source>
+                <target>Diese Lizenz für %s hat das Domain-Limit (%s) erreicht.</target>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.action">
                 <source>Manage domains</source>

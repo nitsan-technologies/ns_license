@@ -67,6 +67,12 @@ function renderList(root, presentation) {
   qs(root, '[data-status-count-unread]').textContent = String(presentation.unread_count || 0);
   qs(root, '[data-status-count-all]').textContent = String(items.length);
 
+  // Search / Mark all / Delete older only when the feed has items.
+  const toolbarActions = qs(root, '[data-status-toolbar-actions]');
+  if (toolbarActions) {
+    toolbarActions.classList.toggle('d-none', items.length === 0);
+  }
+
   const productSelect = qs(root, '[data-status-product]');
   if (productSelect && productSelect.options.length <= 1) {
     const keys = [...new Set(items.map((i) => i.product).filter(Boolean))];

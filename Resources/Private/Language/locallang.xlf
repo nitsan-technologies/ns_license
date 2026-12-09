@@ -1571,7 +1571,7 @@
                 <source>Status</source>
             </trans-unit>
             <trans-unit id="license-tabs.status.description">
-                <source>Service state for T3Planet products on this installation</source>
+                <source>See what needs attention on your licensed products</source>
             </trans-unit>
             <trans-unit id="status.toolbar.title">
                 <source>Licence alerts</source>
@@ -1696,7 +1696,7 @@
                 <source>Domain limit reached</source>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.message">
-                <source>This %s licence is at its domain limit (%s). Free a domain, or move to a larger licence.</source>
+                <source>This %s licence is at its domain limit (%s).</source>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.action">
                 <source>Manage domains</source>
