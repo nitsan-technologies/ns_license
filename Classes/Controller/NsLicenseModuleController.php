@@ -26,7 +26,6 @@ use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
-use TYPO3\CMS\Core\Service\DependencyOrderingService;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\JsonResponse;
@@ -72,7 +71,7 @@ class NsLicenseModuleController extends ActionController
         protected readonly LicenseService $licenseService,
         protected readonly ExtensionListService $extensionListService,
         protected readonly ExtensionArchiveService $extensionArchiveService,
-        protected readonly DependencyOrderingService $dependencyOrderingService,
+        protected readonly PackageManager $packageManager,
         protected readonly CheckoutUrlBuilder $checkoutUrlBuilder,
         protected readonly CheckoutReturnUrlBuilder $checkoutReturnUrlBuilder,
         protected readonly CatalogCacheService $catalogCacheService,
@@ -492,13 +491,12 @@ class NsLicenseModuleController extends ActionController
 
             if ($extensionKey !== '') {
                 try {
-                    $packageManager = GeneralUtility::makeInstance(PackageManager::class);
-                    if ($packageManager->isPackageAvailable($extensionKey)) {
-                        $packageManager->reloadPackageInformation($extensionKey);
+                    if ($this->packageManager->isPackageAvailable($extensionKey)) {
+                        $this->packageManager->reloadPackageInformation($extensionKey);
                         // Same as PackageManager::activatePackage() for the current request.
-                        if (!$isComposerMode && $packageManager->isPackageActive($extensionKey)) {
+                        if (!$isComposerMode && $this->packageManager->isPackageActive($extensionKey)) {
                             ClassLoadingInformation::registerTransientClassLoadingInformationForPackage(
-                                $packageManager->getPackage($extensionKey)
+                                $this->packageManager->getPackage($extensionKey)
                             );
                         }
                     }
@@ -595,7 +593,7 @@ class NsLicenseModuleController extends ActionController
                 }
     
                 if (!empty($licenseData['existing'])) {
-                    $extVersion = GeneralUtility::makeInstance(PackageManager::class, $this->dependencyOrderingService)->getPackage($licenseData['extension_key'])->getPackageMetaData()->getVersion();
+                    $extVersion = $this->packageManager->getPackage($licenseData['extension_key'])->getPackageMetaData()->getVersion();
                     $this->nsLicenseRepository->insertNewData(json_decode(json_encode($licenseData)), $extVersion);
                     return $this->finishActivation(
                         'EXT:' . ($licenseData['extension_key'] ?? '') . LocalizationUtility::translate('license-activation.activated', 'NsLicense'),

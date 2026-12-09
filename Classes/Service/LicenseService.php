@@ -15,7 +15,6 @@ use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
-use TYPO3\CMS\Core\Service\DependencyOrderingService;
 use NITSAN\NsLicense\Domain\Repository\NsLicenseRepository;
 use NITSAN\NsLicense\Service\ExtensionListService;
 use NITSAN\NsLicense\Service\ComposerApiClient;
@@ -24,18 +23,17 @@ final class LicenseService
 {
     protected $nsLicenseRepository;
     protected $typo3Version;
-    protected $packageManager;
+    protected PackageManager $packageManager;
     protected $cacheManager;
-    protected $dependencyOrderingService;
     protected $extensionListService;
     protected ComposerApiClient $composerApiClient;
 
     public function __construct(
         ExtensionListService $extensionListService,
-        ComposerApiClient $composerApiClient
+        ComposerApiClient $composerApiClient,
+        PackageManager $packageManager,
     ) {
-        $this->dependencyOrderingService = GeneralUtility::makeInstance(DependencyOrderingService::class);
-        $this->packageManager = GeneralUtility::makeInstance(PackageManager::class);
+        $this->packageManager = $packageManager;
         $this->cacheManager = GeneralUtility::makeInstance(CacheManager::class);
         $this->nsLicenseRepository = GeneralUtility::makeInstance(NsLicenseRepository::class);
         $versionInformation = GeneralUtility::makeInstance(Typo3Version::class);

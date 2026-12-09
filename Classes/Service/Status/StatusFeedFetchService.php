@@ -25,6 +25,7 @@ final class StatusFeedFetchService
         private readonly LicenseService $licenseService,
         private readonly StatusFeedCacheService $cacheService,
         private readonly NsLicenseRepository $nsLicenseRepository,
+        private readonly PackageManager $packageManager,
     ) {
     }
 
@@ -122,7 +123,6 @@ final class StatusFeedFetchService
     private function buildProductsPayload(): array
     {
         $rows = $this->nsLicenseRepository->fetchData();
-        $packageManager = GeneralUtility::makeInstance(PackageManager::class);
         $products = [];
         foreach ($rows as $row) {
             $extensionKey = trim((string) ($row['extension_key'] ?? ''));
@@ -131,8 +131,8 @@ final class StatusFeedFetchService
             }
             $version = '';
             try {
-                if ($packageManager->isPackageActive($extensionKey)) {
-                    $version = (string) $packageManager->getPackage($extensionKey)->getPackageMetaData()->getVersion();
+                if ($this->packageManager->isPackageActive($extensionKey)) {
+                    $version = (string) $this->packageManager->getPackage($extensionKey)->getPackageMetaData()->getVersion();
                 }
             } catch (\Throwable) {
                 $version = (string) ($row['version'] ?? '');
