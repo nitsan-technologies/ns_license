@@ -33,8 +33,6 @@ final class StatusFeedPresenter
         'licence_expiring' => ['product', 'date'],
         'domain_limit' => ['product', 'limit'],
         'new_version' => ['product', 'latest'],
-        'payment_confirmation' => [],
-        'renewal_payment_failed' => ['product'],
         'security_release' => ['product'],
         'action_required' => ['product', 'version'],
         'entitlement_missing' => ['product'],

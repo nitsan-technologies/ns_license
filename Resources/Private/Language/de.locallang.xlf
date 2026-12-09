@@ -2156,30 +2156,6 @@
                 <source>Update</source>
                 <target>Aktualisieren</target>
             </trans-unit>
-            <trans-unit id="status.signal.payment_confirmation.title">
-                <source>Payment needs your confirmation</source>
-                <target>Zahlung erfordert Ihre Bestätigung</target>
-            </trans-unit>
-            <trans-unit id="status.signal.payment_confirmation.message">
-                <source>Your bank has asked you to confirm this payment before it can go through. Nothing is wrong with your card.</source>
-                <target>Ihre Bank bittet Sie, diese Zahlung zu bestätigen, bevor sie ausgeführt werden kann. Mit Ihrer Karte ist alles in Ordnung.</target>
-            </trans-unit>
-            <trans-unit id="status.signal.payment_confirmation.action">
-                <source>Confirm payment</source>
-                <target>Zahlung bestätigen</target>
-            </trans-unit>
-            <trans-unit id="status.signal.renewal_payment_failed.title">
-                <source>Renewal payment failed</source>
-                <target>Verlängerungszahlung fehlgeschlagen</target>
-            </trans-unit>
-            <trans-unit id="status.signal.renewal_payment_failed.message">
-                <source>A renewal payment for %s did not go through. Your licence stays active while we try again.</source>
-                <target>Eine Verlängerungszahlung für %s ist fehlgeschlagen. Ihre Lizenz bleibt aktiv, während wir es erneut versuchen.</target>
-            </trans-unit>
-            <trans-unit id="status.signal.renewal_payment_failed.action">
-                <source>Update payment</source>
-                <target>Zahlung aktualisieren</target>
-            </trans-unit>
             <trans-unit id="status.signal.security_release.title">
                 <source>Security release</source>
                 <target>Sicherheits-Release</target>

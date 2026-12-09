@@ -67,7 +67,7 @@ function renderList(root, presentation) {
   qs(root, '[data-status-count-unread]').textContent = String(presentation.unread_count || 0);
   qs(root, '[data-status-count-all]').textContent = String(items.length);
 
-  // Search / Mark all / Delete older only when the feed has items.
+  // Search row: hide when feed empty. Bulk buttons: only when product filter has options.
   const toolbarActions = qs(root, '[data-status-toolbar-actions]');
   if (toolbarActions) {
     toolbarActions.classList.toggle('d-none', items.length === 0);
@@ -82,6 +82,15 @@ function renderList(root, presentation) {
       opt.textContent = items.find((i) => i.product === key)?.product_title || key;
       productSelect.appendChild(opt);
     });
+  }
+  const hasProductOptions = productSelect && productSelect.options.length > 1;
+  if (productSelect) {
+    productSelect.classList.toggle('d-none', !hasProductOptions);
+  }
+  const bulkActions = qs(root, '[data-status-bulk-actions]');
+  if (bulkActions) {
+    // No product choices in the All-products dropdown → hide Mark all / Delete older.
+    bulkActions.classList.toggle('d-none', !hasProductOptions);
   }
 
   const staleBanner = qs(root, '[data-status-stale-banner]');
