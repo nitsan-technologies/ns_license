@@ -89,7 +89,7 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
             $presentation['items'] ?? [],
             static fn(array $item): bool => empty($item['is_read'])
         ));
-        $items = array_slice($unreadItems, 0, 5);
+        $items = array_slice($unreadItems, 0, 3);
         $uriBuilder = GeneralUtility::makeInstance(UriBuilder::class);
         $moduleUrl = (string) $uriBuilder->buildUriFromRoute('nitsan_nslicensemodule', ['statusTab' => 1]);
 

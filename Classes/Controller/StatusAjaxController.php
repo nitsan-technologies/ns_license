@@ -110,12 +110,7 @@ final class StatusAjaxController
             if ((string) ($item['id'] ?? '') !== $id) {
                 continue;
             }
-            if (empty($item['dismissible'])) {
-                return new JsonResponse([
-                    'success' => false,
-                    'message' => 'This item cannot be dismissed while the condition is active.',
-                ], 409);
-            }
+            // Allow delete for any inbox item (same as clear-older). Live conditions may return after refresh.
             $this->stateRepository->dismiss($this->backendUserId(), $id);
             return new JsonResponse(['success' => true]);
         }

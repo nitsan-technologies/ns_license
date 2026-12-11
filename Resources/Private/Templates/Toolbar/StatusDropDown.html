@@ -1,12 +1,15 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
-<p class="dropdown-headline">
-    <f:translate key="status.toolbar.title" extensionName="ns_license" />
+<p class="dropdown-headline fs-3 fw-bold d-flex align-items-center gap-2 mb-0">
+    <span>
+        <f:translate key="LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.headline" default="Licence" />
+    </span>
     <f:if condition="{unreadCount} > 0">
-        <span class="text-body-secondary ms-2" data-ns-license-status-unread>
-            <f:translate key="status.toolbar.unread_count" extensionName="ns_license" arguments="{0: unreadCount}" />
-        </span>
+        <small class="lh-1">
+            <span class="badge badge-pill badge-danger" data-ns-license-status-unread>{unreadCount}</span>
+        </small>
     </f:if>
 </p>
+
 <f:if condition="{stale}">
     <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
         <f:translate key="status.state.stale" extensionName="ns_license" />
@@ -17,35 +20,53 @@
         <f:translate key="status.composer.suppressed" extensionName="ns_license" />
     </p>
 </f:if>
+
 <f:if condition="{items}">
-    <ul class="dropdown-list">
-        <f:for each="{items}" as="item">
-            <li>
-                <div class="dropdown-item{f:if(condition: '!{item.is_read}', then: ' ns-license-status-row is-unread')}{f:if(condition: '{item.is_snoozed}', then: ' is-snoozed')}"
-                     data-status-id="{item.id}" data-status-tier="{item.tier}">
-                    <span class="dropdown-item-columns">
-                        <span class="dropdown-item-column dropdown-item-column-text">
-                            <strong>{item.title}</strong>
-                            <br>
-                            <small class="text-body-secondary">{item.product_title}</small>
-                            <br>
-                            <small>{item.message}</small>
+    <f:then>
+        <ul class="dropdown-list mb-1">
+            <f:for each="{items}" as="item">
+                <li>
+                    <button type="button"
+                            class="dropdown-item{f:if(condition: '{item.is_snoozed}', then: ' opacity-75')}"
+                            data-status-id="{item.id}"
+                            data-status-tier="{item.tier}"
+                            aria-describedby="ns-license-status-{item.id}-desc">
+                        <span class="dropdown-item-columns">
+                            <span class="dropdown-item-column dropdown-item-column-text">
+                                <strong>
+                                    <f:if condition="{item.product_title}">
+                                        <f:then>{item.product_title}</f:then>
+                                        <f:else>{item.title}</f:else>
+                                    </f:if>
+                                </strong>
+                                <br>
+                                <small class="text-body-secondary">
+                                    <f:if condition="{item.product}">
+                                        <f:then>{item.product}<f:if condition="{item.title}"> · {item.title}</f:if></f:then>
+                                        <f:else>{item.title}</f:else>
+                                    </f:if>
+                                </small>
+                                <br>
+                                <small class="text-variant" aria-hidden="true">{item.message}</small>
+                            </span>
                         </span>
-                    </span>
-                </div>
-            </li>
-        </f:for>
-    </ul>
+                    </button>
+                    <span id="ns-license-status-{item.id}-desc" class="visually-hidden">{item.message}</span>
+                </li>
+            </f:for>
+        </ul>
+    </f:then>
+    <f:else>
+        <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+            <f:translate key="status.toolbar.none" extensionName="ns_license" />
+        </p>
+    </f:else>
 </f:if>
-<ul class="dropdown-list">
-    <li>
-        <a class="dropdown-item" href="{moduleUrl}" data-ns-license-status-open>
-            <span class="dropdown-item-columns">
-                <span class="dropdown-item-column dropdown-item-column-text">
-                    <f:translate key="status.toolbar.open" extensionName="ns_license" />
-                </span>
-            </span>
-        </a>
-    </li>
-</ul>
+
+<hr class="dropdown-divider my-0">
+<div class="px-3 py-2 d-flex justify-content-end">
+    <a class="btn btn-primary btn-sm" href="{moduleUrl}" data-ns-license-status-open>
+        <f:translate key="status.toolbar.open" extensionName="ns_license" />
+    </a>
+</div>
 </html>

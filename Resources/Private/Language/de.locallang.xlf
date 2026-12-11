@@ -1978,6 +1978,10 @@
                 <source>Licence alerts</source>
                 <target>Lizenzhinweise</target>
             </trans-unit>
+            <trans-unit id="status.toolbar.headline">
+                <source>Licence</source>
+                <target>Lizenz</target>
+            </trans-unit>
             <trans-unit id="status.toolbar.unread">
                 <source>%s unread licence alerts</source>
                 <target>%s ungelesene Lizenzhinweise</target>
@@ -2057,6 +2061,14 @@
             <trans-unit id="status.action.dismiss">
                 <source>Dismiss</source>
                 <target>Ausblenden</target>
+            </trans-unit>
+            <trans-unit id="status.action.delete">
+                <source>Delete</source>
+                <target>Löschen</target>
+            </trans-unit>
+            <trans-unit id="status.action.delete_confirm">
+                <source>Delete this notification? You can still see it again if the condition is still active after the next refresh.</source>
+                <target>Diese Benachrichtigung löschen? Sie kann nach dem nächsten Refresh wieder erscheinen, wenn die Bedingung weiterhin aktiv ist.</target>
             </trans-unit>
             <trans-unit id="status.action.details">
                 <source>Details</source>

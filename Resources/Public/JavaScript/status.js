@@ -55,6 +55,80 @@ function groupItems(items) {
   return out;
 }
 
+function renderStatusCard(root, row) {
+  const el = document.createElement('div');
+  el.className = 'catalog-card extension-card-wrapper';
+  el.setAttribute('role', 'listitem');
+  el.setAttribute('data-status-card', '');
+
+  if (row.isGroup) {
+    el.classList.add('w-100');
+    el.style.gridColumn = '1 / -1';
+    el.innerHTML = `
+      <div class="card card-size-small h-100">
+        <div class="card-header">
+          <div class="card-header-body">
+            <h2 class="card-title mb-0">${escapeHtml(row.product_title)} (${row.count})</h2>
+          </div>
+        </div>
+        <div class="card-body pt-0">
+          <p class="card-text mb-0 text-variant">${escapeHtml(row.summary)}</p>
+        </div>
+      </div>`;
+    return el;
+  }
+
+  if (!row.is_read) {
+    el.classList.add('is-unread');
+  }
+  if (row.is_snoozed) {
+    el.classList.add('opacity-75');
+  }
+
+  const productTitle = row.product_title || row.product || '';
+  const productKey = row.product || '';
+  const metaParts = [productKey, row.title].filter(Boolean);
+  const actions = [];
+  if (row.primary_action?.label) {
+    actions.push(`<button type="button" class="btn btn-primary btn-sm" data-status-primary data-target="${escapeAttr(row.primary_action.target || '')}" data-params='${escapeAttr(JSON.stringify(row.primary_action.params || {}))}'>${escapeHtml(row.primary_action.label)}</button>`);
+  }
+  actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}" data-type="${escapeAttr(row.type || '')}" data-product="${escapeAttr(row.product || '')}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
+
+  const deleteLabel = escapeHtml(root.dataset.labelDelete || root.dataset.labelDismiss || 'Delete');
+  const deleteIcon = qs(root, '[data-status-icon-delete]')?.innerHTML?.trim() || '';
+  const deleteBtn = `<button type="button" class="btn btn-danger btn-sm ms-auto" data-status-dismiss data-id="${escapeAttr(row.id)}" title="${deleteLabel}" aria-label="${deleteLabel}">${deleteIcon || deleteLabel}</button>`;
+
+  const unreadLabel = escapeHtml(root.dataset.labelUnread || 'Unread');
+  const unreadBadge = row.is_read
+    ? ''
+    : `<span class="badge badge-pill badge-warning flex-shrink-0">${unreadLabel}</span>`;
+  const titleClass = row.is_read ? 'card-title mb-0' : 'card-title mb-0 fw-bold';
+
+  el.innerHTML = `
+    <div class="card card-size-small h-100">
+      <div class="card-header">
+        <div class="card-header-body mb-0">
+          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+            <h2 class="${titleClass}">${escapeHtml(productTitle || row.title || '')}</h2>
+            ${unreadBadge}
+          </div>
+          <span class="card-subtitle">${escapeHtml(metaParts.join(' · '))}</span>
+        </div>
+      </div>
+      <div class="card-body pt-0">
+        <p class="card-text mb-0 text-variant">${escapeHtml(row.message || '')}</p>
+      </div>
+      <div class="card-footer">
+        <div class="actions-wrapper d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div class="actions-wrapper-inner d-flex flex-wrap gap-2">
+            ${actions.join('')}
+          </div>
+          ${deleteBtn}
+        </div>
+      </div>
+    </div>`;
+  return el;
+}
 function renderList(root, presentation) {
   const list = qs(root, '[data-status-list]');
   const loading = qs(root, '[data-status-loading]');
@@ -67,13 +141,10 @@ function renderList(root, presentation) {
   qs(root, '[data-status-count-unread]').textContent = String(presentation.unread_count || 0);
   qs(root, '[data-status-count-all]').textContent = String(items.length);
 
-  // Search row: hide when feed empty. Bulk buttons: only when product filter has options.
-  const toolbarActions = qs(root, '[data-status-toolbar-actions]');
-  if (toolbarActions) {
-    toolbarActions.classList.toggle('d-none', items.length === 0);
-  }
-
+  // Keep search always visible. Product filter + bulk actions only when products exist.
   const productSelect = qs(root, '[data-status-product]');
+  const productCol = qs(root, '[data-status-product-col]');
+  const searchCol = qs(root, '[data-status-search-col]');
   if (productSelect && productSelect.options.length <= 1) {
     const keys = [...new Set(items.map((i) => i.product).filter(Boolean))];
     keys.sort().forEach((key) => {
@@ -84,12 +155,16 @@ function renderList(root, presentation) {
     });
   }
   const hasProductOptions = productSelect && productSelect.options.length > 1;
-  if (productSelect) {
-    productSelect.classList.toggle('d-none', !hasProductOptions);
+  if (productCol) {
+    productCol.classList.toggle('d-none', !hasProductOptions);
+  }
+  if (searchCol) {
+    searchCol.classList.toggle('col-9', hasProductOptions);
+    searchCol.classList.toggle('col-xl-10', hasProductOptions);
+    searchCol.classList.toggle('col-12', !hasProductOptions);
   }
   const bulkActions = qs(root, '[data-status-bulk-actions]');
   if (bulkActions) {
-    // No product choices in the All-products dropdown → hide Mark all / Delete older.
     bulkActions.classList.toggle('d-none', !hasProductOptions);
   }
 
@@ -118,38 +193,25 @@ function renderList(root, presentation) {
   list.innerHTML = '';
 
   if (!rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'catalog-card w-100';
+    empty.style.gridColumn = '1 / -1';
+    empty.setAttribute('role', 'status');
+    empty.innerHTML = `
+      <div class="card card-size-small">
+        <div class="card-body text-center py-4">
+          <div class="fw-bold mb-1">${escapeHtml(root.dataset.labelEmptyTitle || 'Nothing needs your attention')}</div>
+          <div class="text-body-secondary">${escapeHtml(root.dataset.labelEmptyBody || 'No status items match this filter.')}</div>
+        </div>
+      </div>`;
+    list.appendChild(empty);
     return;
   }
 
   rows.forEach((row) => {
-    const el = document.createElement('article');
-    el.className = 'ns-license-status-card border rounded mb-2 p-3';
-    el.setAttribute('role', 'listitem');
-    if (row.isGroup) {
-      el.innerHTML = `<div class="fw-semibold">${escapeHtml(row.product_title)} (${row.count})</div>
-        <div class="small text-body-secondary">${escapeHtml(row.summary)}</div>`;
-      list.appendChild(el);
-      return;
-    }
-    if (!row.is_read) el.classList.add('is-unread');
-    const actions = [];
-    if (row.primary_action?.label) {
-      actions.push(`<button type="button" class="btn btn-primary btn-sm" data-status-primary data-target="${escapeAttr(row.primary_action.target || '')}" data-params='${escapeAttr(JSON.stringify(row.primary_action.params || {}))}'>${escapeHtml(row.primary_action.label)}</button>`);
-    }
-    actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}" data-type="${escapeAttr(row.type || '')}" data-product="${escapeAttr(row.product || '')}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
-    if (row.dismissible) {
-      actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-dismiss data-id="${escapeAttr(row.id)}">${escapeHtml(root.dataset.labelDismiss || 'Dismiss')}</button>`);
-    }
-    const productLabel = escapeHtml(row.product_title || row.product || '');
-    el.innerHTML = `
-      ${productLabel ? `<div class="small text-muted mb-1">${productLabel}</div>` : ''}
-      <h3 class="h6 mt-0 mb-1">${escapeHtml(row.title || '')}</h3>
-      <p class="mb-2 small">${escapeHtml(row.message || '')}</p>
-      <div class="d-flex flex-wrap gap-2">${actions.join('')}</div>`;
-    list.appendChild(el);
+    list.appendChild(renderStatusCard(root, row));
   });
 }
-
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -384,7 +446,7 @@ function bindStatusTab(root) {
     const mark = event.target.closest('[data-status-mark-one]');
     if (mark) {
       event.preventDefault();
-      const card = mark.closest('.ns-license-status-card');
+      const card = mark.closest('[data-status-card]');
       const primary = card?.querySelector('[data-status-primary]');
       const type = mark.getAttribute('data-type') || '';
       const product = mark.getAttribute('data-product') || '';
@@ -401,12 +463,31 @@ function bindStatusTab(root) {
     const dismiss = event.target.closest('[data-status-dismiss]');
     if (dismiss) {
       event.preventDefault();
-      try {
-        await postAction(statusAjaxUrl('status_dismiss'), { id: dismiss.getAttribute('data-id') });
-        await loadStatus(root);
-      } catch (e) {
-        Notification.error('Status', e.message || 'Could not dismiss.');
-      }
+      const id = dismiss.getAttribute('data-id');
+      const title = root.dataset.labelDelete || root.dataset.labelDismiss || 'Delete';
+      const content = root.dataset.labelDeleteConfirm
+        || 'Delete this notification?';
+      Modal.confirm(title, content, Severity.warning, [
+        {
+          text: TYPO3.lang?.['button.cancel'] || TYPO3.lang?.cancel || 'Cancel',
+          trigger() {
+            Modal.dismiss();
+          },
+        },
+        {
+          text: title,
+          btnClass: 'btn-warning',
+          active: true,
+          action: new DeferredAction(async () => {
+            try {
+              await postAction(statusAjaxUrl('status_dismiss'), { id });
+              await loadStatus(root);
+            } catch (e) {
+              Notification.error('Status', e.message || 'Could not delete.');
+            }
+          }),
+        },
+      ]);
       return;
     }
     const primary = event.target.closest('[data-status-primary]');
