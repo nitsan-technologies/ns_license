@@ -1576,6 +1576,9 @@
             <trans-unit id="status.toolbar.title">
                 <source>Licence alerts</source>
             </trans-unit>
+            <trans-unit id="status.toolbar.headline">
+                <source>Licence</source>
+            </trans-unit>
             <trans-unit id="status.toolbar.unread">
                 <source>%s unread licence alerts</source>
             </trans-unit>
@@ -1635,6 +1638,12 @@
             </trans-unit>
             <trans-unit id="status.action.dismiss">
                 <source>Dismiss</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete">
+                <source>Delete</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete_confirm">
+                <source>Delete this notification? You can still see it again if the condition is still active after the next refresh.</source>
             </trans-unit>
             <trans-unit id="status.action.details">
                 <source>Details</source>
