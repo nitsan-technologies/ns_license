@@ -26,11 +26,12 @@
         <ul class="dropdown-list mb-1">
             <f:for each="{items}" as="item">
                 <li>
-                    <button type="button"
-                            class="dropdown-item{f:if(condition: '{item.is_snoozed}', then: ' opacity-75')}"
-                            data-status-id="{item.id}"
-                            data-status-tier="{item.tier}"
-                            aria-describedby="ns-license-status-{item.id}-desc">
+                    <a href="{moduleUrl}"
+                       class="dropdown-item{f:if(condition: '{item.is_snoozed}', then: ' opacity-75')}"
+                       data-status-id="{item.id}"
+                       data-status-tier="{item.tier}"
+                       data-status-tab="status"
+                       aria-describedby="ns-license-status-{item.id}-desc">
                         <span class="dropdown-item-columns">
                             <span class="dropdown-item-column dropdown-item-column-text">
                                 <strong>
@@ -50,7 +51,7 @@
                                 <small class="text-variant" aria-hidden="true">{item.message}</small>
                             </span>
                         </span>
-                    </button>
+                    </a>
                     <span id="ns-license-status-{item.id}-desc" class="visually-hidden">{item.message}</span>
                 </li>
             </f:for>
@@ -58,7 +59,7 @@
     </f:then>
     <f:else>
         <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
-            <f:translate key="status.toolbar.none" extensionName="ns_license" />
+            <f:translate key="status.state.empty" extensionName="ns_license" />
         </p>
     </f:else>
 </f:if>
