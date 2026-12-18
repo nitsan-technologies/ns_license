@@ -1603,9 +1603,6 @@
             <trans-unit id="status.filter.label">
                 <source>Status filters</source>
             </trans-unit>
-            <trans-unit id="status.filter.needs">
-                <source>Needs action</source>
-            </trans-unit>
             <trans-unit id="status.filter.unread">
                 <source>Unread</source>
             </trans-unit>

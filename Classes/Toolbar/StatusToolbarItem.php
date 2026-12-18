@@ -84,7 +84,7 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
     public function getDropDown(): string
     {
         $presentation = $this->present();
-        // Same set as the bell badge (tier 1–2 unread); Status tab keeps the full list.
+        // Same set as the bell badge (all unread); Status tab All keeps read + unread.
         $badgeItems = array_values(array_filter(
             $presentation['items'] ?? [],
             static fn(array $item): bool => !empty($item['counts_for_badge'])

@@ -52,7 +52,6 @@ final class StatusFeedPresenter
      *   items: list<array<string,mixed>>,
      *   badge_count: int,
      *   unread_count: int,
-     *   needs_action_count: int,
      *   stale: bool,
      *   fetched_at: int,
      *   generated_at: int,
@@ -134,8 +133,7 @@ final class StatusFeedPresenter
             $raw['snoozed_until'] = $snoozedUntil;
             $raw['first_seen'] = $firstSeen > 0 ? $firstSeen : (int) ($raw['timestamp'] ?? 0);
             $raw['dismissed'] = false;
-            $raw['needs_action'] = ($tier === 1 || $tier === 2);
-            $raw['counts_for_badge'] = !$isRead && !$isSnoozed && ($tier === 1 || $tier === 2);
+            $raw['counts_for_badge'] = !$isRead;
             $items[] = $raw;
         }
 
@@ -150,17 +148,13 @@ final class StatusFeedPresenter
 
         $badge = 0;
         $unread = 0;
-        $needsAction = 0;
         foreach ($items as $item) {
             if (!empty($item['counts_for_badge'])) {
                 $badge++;
             }
-            // Unread counter matches the bell: tier 1–2 only (exclude info e.g. new_version).
-            if (empty($item['is_read']) && !empty($item['needs_action'])) {
+            // Unread matches the bell: any unread item (incl. tier-3 info e.g. new_version).
+            if (empty($item['is_read'])) {
                 $unread++;
-            }
-            if (!empty($item['needs_action'])) {
-                $needsAction++;
             }
         }
 
@@ -169,7 +163,6 @@ final class StatusFeedPresenter
             'badge_count' => min($badge, 99),
             'badge_overflow' => $badge > 99,
             'unread_count' => $unread,
-            'needs_action_count' => $needsAction,
             'stale' => (bool) ($cache['stale'] ?? false),
             'fetched_at' => (int) ($cache['fetched_at'] ?? 0),
             'generated_at' => (int) ($cache['generated_at'] ?? 0),
