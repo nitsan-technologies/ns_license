@@ -1990,6 +1990,10 @@
                 <source>Licence alerts, none unread</source>
                 <target>Lizenzhinweise, keine ungelesen</target>
             </trans-unit>
+            <trans-unit id="status.toolbar.empty">
+                <source>No notifications yet. You're all caught up!</source>
+                <target>Noch keine Benachrichtigungen. Sie sind auf dem neuesten Stand!</target>
+            </trans-unit>
             <trans-unit id="status.toolbar.unread_count">
                 <source>%s unread</source>
                 <target>%s ungelesen</target>
