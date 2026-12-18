@@ -32,11 +32,12 @@ final class StatusAjaxController
         }
 
         $presentation = $this->presenter->presentForUser($this->backendUserId());
-        $unreadItems = array_values(array_filter(
+        // Same preview set as StatusToolbarItem::getDropDown() (badge items only).
+        $badgeItems = array_values(array_filter(
             $presentation['items'],
-            static fn(array $item): bool => empty($item['is_read'])
+            static fn(array $item): bool => !empty($item['counts_for_badge'])
         ));
-        $items = array_slice($unreadItems, 0, 5);
+        $items = array_slice($badgeItems, 0, StatusFeedPresenter::TOOLBAR_PREVIEW_LIMIT);
 
         return new JsonResponse([
             'success' => true,

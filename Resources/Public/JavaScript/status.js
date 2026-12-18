@@ -20,8 +20,8 @@ function filterItems(items, filter, query, product) {
   return items.filter((item) => {
     // Dismissed/cleared items are omitted server-side; keep a client guard.
     if (item.dismissed) return false;
-    if (filter === 'needs' && !item.needs_action) return false;
-    if (filter === 'unread' && item.is_read) return false;
+    // Match bell / unread_count: actionable unread only (not tier-3 info like new_version).
+    if (filter === 'unread' && (item.is_read || !item.needs_action)) return false;
     if (product && item.product !== product) return false;
     if (!q) return true;
     const hay = `${item.title || ''} ${item.message || ''} ${item.product_title || ''} ${item.product || ''}`.toLowerCase();
@@ -132,12 +132,11 @@ function renderStatusCard(root, row) {
 function renderList(root, presentation) {
   const list = qs(root, '[data-status-list]');
   const loading = qs(root, '[data-status-loading]');
-  const filter = root.dataset.activeFilter || 'needs';
+  const filter = root.dataset.activeFilter || 'unread';
   const query = qs(root, '[data-status-search]')?.value || '';
   const product = qs(root, '[data-status-product]')?.value || '';
   const items = presentation.items || [];
 
-  qs(root, '[data-status-count-needs]').textContent = String(presentation.needs_action_count || 0);
   qs(root, '[data-status-count-unread]').textContent = String(presentation.unread_count || 0);
   qs(root, '[data-status-count-all]').textContent = String(items.length);
 
@@ -376,7 +375,7 @@ function handleStatusDeepLink(event) {
 function bindStatusTab(root) {
   if (!root || root.dataset.bound === '1') return;
   root.dataset.bound = '1';
-  root.dataset.activeFilter = 'needs';
+  root.dataset.activeFilter = 'unread';
 
   qsa(root, '[data-status-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {

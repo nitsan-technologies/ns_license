@@ -2149,8 +2149,8 @@
                 <target>Domain-Limit erreicht</target>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.message">
-                <source>This %s licence is at its domain limit (%s).</source>
-                <target>Diese Lizenz für %s hat das Domain-Limit (%s) erreicht.</target>
+                <source>This %s licence is over its domain limit (%s allowed).</source>
+                <target>Diese Lizenz für %s liegt über dem Domain-Limit (%s erlaubt).</target>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.action">
                 <source>Manage domains</source>

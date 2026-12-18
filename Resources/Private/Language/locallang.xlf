@@ -1705,7 +1705,7 @@
                 <source>Domain limit reached</source>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.message">
-                <source>This %s licence is at its domain limit (%s).</source>
+                <source>This %s licence is over its domain limit (%s allowed).</source>
             </trans-unit>
             <trans-unit id="status.signal.domain_limit.action">
                 <source>Manage domains</source>

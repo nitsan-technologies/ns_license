@@ -16,6 +16,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 final class StatusFeedPresenter
 {
+    /** Max rows in the toolbar dropdown preview (bell + Ajax refresh). */
+    public const TOOLBAR_PREVIEW_LIMIT = 5;
+
     private const UPDATE_TYPES = ['new_version'];
 
     private const LLL = 'LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:';
@@ -122,19 +125,26 @@ final class StatusFeedPresenter
             $snoozedUntil = (int) $state['snoozed_until'];
             $isSnoozed = $snoozedUntil > $now;
             $isRead = (int) $state['is_read'] === 1 || $isSnoozed;
+            $firstSeen = (int) ($state['crdate'] ?? 0);
             $raw['id'] = $id;
             $raw['tier'] = $tier;
             $raw['type'] = $type;
             $raw['is_read'] = $isRead;
             $raw['is_snoozed'] = $isSnoozed;
             $raw['snoozed_until'] = $snoozedUntil;
+            $raw['first_seen'] = $firstSeen > 0 ? $firstSeen : (int) ($raw['timestamp'] ?? 0);
             $raw['dismissed'] = false;
             $raw['needs_action'] = ($tier === 1 || $tier === 2);
             $raw['counts_for_badge'] = !$isRead && !$isSnoozed && ($tier === 1 || $tier === 2);
             $items[] = $raw;
         }
 
+        // Prefer first-seen (stable per user); API timestamps reset on each feed fetch.
         usort($items, static function (array $a, array $b): int {
+            $byFirstSeen = ((int) ($b['first_seen'] ?? 0)) <=> ((int) ($a['first_seen'] ?? 0));
+            if ($byFirstSeen !== 0) {
+                return $byFirstSeen;
+            }
             return ((int) ($b['timestamp'] ?? 0)) <=> ((int) ($a['timestamp'] ?? 0));
         });
 
@@ -145,7 +155,8 @@ final class StatusFeedPresenter
             if (!empty($item['counts_for_badge'])) {
                 $badge++;
             }
-            if (empty($item['is_read'])) {
+            // Unread counter matches the bell: tier 1–2 only (exclude info e.g. new_version).
+            if (empty($item['is_read']) && !empty($item['needs_action'])) {
                 $unread++;
             }
             if (!empty($item['needs_action'])) {
