@@ -3827,3 +3827,10 @@ button.catalog-hero__wordmark.catalog-card__media-btn {
   min-width: 22rem;
   max-width: min(28rem, calc(100vw - 1.5rem));
 }
+
+/* Licence alerts toolbar — keep secondary lines readable on the hover/focus row */
+
+.t3js-ns-license-status-toolbar .dropdown-item:is(:hover, :focus, :focus-visible, :active, .active) .text-body-secondary,
+.t3js-ns-license-status-toolbar .dropdown-item:is(:hover, :focus, :focus-visible, :active, .active) .text-variant {
+  color: inherit !important;
+}
