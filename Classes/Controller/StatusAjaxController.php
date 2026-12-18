@@ -32,7 +32,7 @@ final class StatusAjaxController
         }
 
         $presentation = $this->presenter->presentForUser($this->backendUserId());
-        // Same preview set as StatusToolbarItem::getDropDown() (badge items only).
+        // Same preview set as StatusToolbarItem::getDropDown() (all unread / badge items).
         $badgeItems = array_values(array_filter(
             $presentation['items'],
             static fn(array $item): bool => !empty($item['counts_for_badge'])

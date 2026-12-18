@@ -2014,10 +2014,6 @@
                 <source>Status filters</source>
                 <target>Statusfilter</target>
             </trans-unit>
-            <trans-unit id="status.filter.needs">
-                <source>Needs action</source>
-                <target>Handlung nötig</target>
-            </trans-unit>
             <trans-unit id="status.filter.unread">
                 <source>Unread</source>
                 <target>Ungelesen</target>

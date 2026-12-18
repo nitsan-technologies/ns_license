@@ -20,8 +20,8 @@ function filterItems(items, filter, query, product) {
   return items.filter((item) => {
     // Dismissed/cleared items are omitted server-side; keep a client guard.
     if (item.dismissed) return false;
-    // Match bell / unread_count: actionable unread only (not tier-3 info like new_version).
-    if (filter === 'unread' && (item.is_read || !item.needs_action)) return false;
+    // Match bell / unread_count: any unread item (incl. tier-3 info e.g. new_version).
+    if (filter === 'unread' && item.is_read) return false;
     if (product && item.product !== product) return false;
     if (!q) return true;
     const hay = `${item.title || ''} ${item.message || ''} ${item.product_title || ''} ${item.product || ''}`.toLowerCase();
