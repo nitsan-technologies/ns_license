@@ -101,9 +101,7 @@ final class LicenseService
                             return true;
                         }
                     }
-                } else {
-                    return false;
-                }
+                } 
             }
         }
         return true;
