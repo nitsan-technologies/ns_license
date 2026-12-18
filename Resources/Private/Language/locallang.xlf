@@ -1585,6 +1585,9 @@
             <trans-unit id="status.toolbar.none">
                 <source>Licence alerts, none unread</source>
             </trans-unit>
+            <trans-unit id="status.toolbar.empty">
+                <source>No notifications yet. You're all caught up!</source>
+            </trans-unit>
             <trans-unit id="status.toolbar.unread_count">
                 <source>%s unread</source>
             </trans-unit>
