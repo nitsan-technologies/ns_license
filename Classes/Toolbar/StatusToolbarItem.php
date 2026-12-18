@@ -84,19 +84,19 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
     public function getDropDown(): string
     {
         $presentation = $this->present();
-        // Toolbar shows unread only; Status tab keeps the full list.
-        $unreadItems = array_values(array_filter(
+        // Same set as the bell badge (tier 1–2 unread); Status tab keeps the full list.
+        $badgeItems = array_values(array_filter(
             $presentation['items'] ?? [],
-            static fn(array $item): bool => empty($item['is_read'])
+            static fn(array $item): bool => !empty($item['counts_for_badge'])
         ));
-        $items = array_slice($unreadItems, 0, 3);
+        $items = array_slice($badgeItems, 0, StatusFeedPresenter::TOOLBAR_PREVIEW_LIMIT);
         $uriBuilder = GeneralUtility::makeInstance(UriBuilder::class);
         $moduleUrl = (string) $uriBuilder->buildUriFromRoute('nitsan_nslicensemodule', ['statusTab' => 1]);
 
         $view = $this->backendViewFactory->create($this->request, ['nitsan/ns-license']);
         $view->assignMultiple([
             'items' => $items,
-            'unreadCount' => (int) ($presentation['unread_count'] ?? 0),
+            'badgeCount' => (int) ($presentation['badge_count'] ?? 0),
             'stale' => !empty($presentation['stale']),
             'moduleUrl' => $moduleUrl,
             'composerUpdateSuppressed' => !empty($presentation['composer_update_suppressed']),
