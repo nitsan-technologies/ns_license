@@ -137,8 +137,14 @@ function renderList(root, presentation) {
   const product = qs(root, '[data-status-product]')?.value || '';
   const items = presentation.items || [];
 
-  qs(root, '[data-status-count-unread]').textContent = String(presentation.unread_count || 0);
-  qs(root, '[data-status-count-all]').textContent = String(items.length);
+  const unreadCountEl = qs(root, '[data-status-count-unread]');
+  if (unreadCountEl) {
+    unreadCountEl.textContent = String(presentation.unread_count || 0);
+  }
+  const allCountEl = qs(root, '[data-status-count-all]');
+  if (allCountEl) {
+    allCountEl.textContent = String(items.length);
+  }
 
   // Keep search always visible. Product filter + bulk actions only when products exist.
   const productSelect = qs(root, '[data-status-product]');
@@ -229,16 +235,30 @@ function statusAjaxUrl(name) {
 
 async function loadStatus(root) {
   const url = statusAjaxUrl('status_list');
-  if (!url) return;
+  if (!url) {
+    // Backend settings can lag module boot on v14 — retry once shortly.
+    if (!root._statusListUrlRetried) {
+      root._statusListUrlRetried = true;
+      window.setTimeout(() => {
+        loadStatus(root);
+      }, 150);
+    }
+    return;
+  }
   qs(root, '[data-status-loading]')?.classList.remove('d-none');
   try {
     const response = await new AjaxRequest(url).get({ cache: 'no-cache' });
     const data = await response.resolve();
-    if (!data?.success) return;
+    if (!data?.success) {
+      qs(root, '[data-status-loading]')?.classList.add('d-none');
+      Notification.error('Status', data?.message || 'Could not load status notifications.');
+      return;
+    }
     root._statusPresentation = data;
     renderList(root, data);
   } catch (e) {
     qs(root, '[data-status-loading]')?.classList.add('d-none');
+    Notification.error('Status', e.message || 'Could not load status notifications.');
   }
 }
 
@@ -373,7 +393,9 @@ function handleStatusDeepLink(event) {
 }
 
 function bindStatusTab(root) {
-  if (!root || root.dataset.bound === '1') return;
+  if (!root || root.dataset.bound === '1') {
+    return;
+  }
   root.dataset.bound = '1';
   root.dataset.activeFilter = 'unread';
 
@@ -495,7 +517,16 @@ function bindStatusTab(root) {
       runPrimaryAction(primary);
     }
   });
+}
 
+/**
+ * Bind once, always reload when the Status tab is shown (v14 Open Status / manual tab).
+ */
+function showStatusTab(root) {
+  if (!root) {
+    return;
+  }
+  bindStatusTab(root);
   loadStatus(root);
 }
 
@@ -507,7 +538,7 @@ function boot() {
   const statusTab = document.getElementById('status-tab');
   if (statusTab && root) {
     // filter.js activates the pane manually (preventDefault); listen for that + Bootstrap.
-    const show = () => bindStatusTab(root);
+    const show = () => showStatusTab(root);
     statusTab.addEventListener('shown.bs.tab', show);
     document.addEventListener('ns-license-status-tab-shown', show);
     if (statusTab.classList.contains('active') || statusTab.classList.contains('is-active')) {
@@ -517,7 +548,7 @@ function boot() {
     const openFromServer = document.querySelector('.ns-license-module-shell[data-status-open="1"]');
     const openFromQuery = new URLSearchParams(window.location.search).get('statusTab') === '1';
     if (openFromServer || openFromQuery) {
-      // filter.js owns activation when it runs; if pane already active, just bind.
+      // filter.js owns activation when it runs; if pane already active, just bind+load.
       if (document.getElementById('status-pane')?.classList.contains('show')) {
         show();
       } else {
