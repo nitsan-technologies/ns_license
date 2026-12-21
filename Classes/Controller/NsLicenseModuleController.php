@@ -26,7 +26,6 @@ use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
-use TYPO3\CMS\Core\Service\DependencyOrderingService;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Http\JsonResponse;
@@ -72,7 +71,7 @@ class NsLicenseModuleController extends ActionController
         protected readonly LicenseService $licenseService,
         protected readonly ExtensionListService $extensionListService,
         protected readonly ExtensionArchiveService $extensionArchiveService,
-        protected readonly DependencyOrderingService $dependencyOrderingService,
+        protected readonly PackageManager $packageManager,
         protected readonly CheckoutUrlBuilder $checkoutUrlBuilder,
         protected readonly CheckoutReturnUrlBuilder $checkoutReturnUrlBuilder,
         protected readonly CatalogCacheService $catalogCacheService,
@@ -120,6 +119,8 @@ class NsLicenseModuleController extends ActionController
         $purchaseToken = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($query['purchase_token'] ?? '')) ?? '';
         $view->assign('purchaseSuccess', $purchaseSuccess);
         $view->assign('purchaseToken', $purchaseToken);
+        // Toolbar "Open Status" deep-link (statusTab=1) — used by JS; do not rely on location.search alone (v14).
+        $view->assign('openStatusTab', !empty($query['statusTab']));
         $view->assignMultiple(
             $this->allLicensesService->getViewAssigns($this->allLicensesService->getBackendUserId())
         );
@@ -423,7 +424,6 @@ class NsLicenseModuleController extends ActionController
         );
         $this->nsLicenseRepository->deactivate($params['extension']['license_key'], $params['extension']['extension_key']);
         $extFolder = $this->extensionListService->getExtensionFolder($params['extension']['extension_key']);
-        $this->licenseService->updateFiles($extFolder, $params['extension']['extension_key']);
         $this->addFlashMessage(LocalizationUtility::translate('license-activation.deactivation', 'NsLicense'), 'EXT:' . $params['extension']['extension_key'], ContextualFeedbackSeverity::OK);
         return $this->redirect('list');
     }
@@ -491,13 +491,12 @@ class NsLicenseModuleController extends ActionController
 
             if ($extensionKey !== '') {
                 try {
-                    $packageManager = GeneralUtility::makeInstance(PackageManager::class);
-                    if ($packageManager->isPackageAvailable($extensionKey)) {
-                        $packageManager->reloadPackageInformation($extensionKey);
+                    if ($this->packageManager->isPackageAvailable($extensionKey)) {
+                        $this->packageManager->reloadPackageInformation($extensionKey);
                         // Same as PackageManager::activatePackage() for the current request.
-                        if (!$isComposerMode && $packageManager->isPackageActive($extensionKey)) {
+                        if (!$isComposerMode && $this->packageManager->isPackageActive($extensionKey)) {
                             ClassLoadingInformation::registerTransientClassLoadingInformationForPackage(
-                                $packageManager->getPackage($extensionKey)
+                                $this->packageManager->getPackage($extensionKey)
                             );
                         }
                     }
@@ -594,7 +593,7 @@ class NsLicenseModuleController extends ActionController
                 }
     
                 if (!empty($licenseData['existing'])) {
-                    $extVersion = GeneralUtility::makeInstance(PackageManager::class, $this->dependencyOrderingService)->getPackage($licenseData['extension_key'])->getPackageMetaData()->getVersion();
+                    $extVersion = $this->packageManager->getPackage($licenseData['extension_key'])->getPackageMetaData()->getVersion();
                     $this->nsLicenseRepository->insertNewData(json_decode(json_encode($licenseData)), $extVersion);
                     return $this->finishActivation(
                         'EXT:' . ($licenseData['extension_key'] ?? '') . LocalizationUtility::translate('license-activation.activated', 'NsLicense'),

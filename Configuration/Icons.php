@@ -19,4 +19,8 @@ return [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ns_license/Resources/Public/Icons/module-nitsan.svg',
     ],
+    'ns-license-status-bell' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:ns_license/Resources/Public/Icons/status-bell.svg',
+    ],
 ];

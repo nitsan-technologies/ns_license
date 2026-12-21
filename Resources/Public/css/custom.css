@@ -3792,3 +3792,45 @@ button.catalog-hero__wordmark.catalog-card__media-btn {
   background: #f3f4f6;
   background: var(--typo3-surface-container-low, light-dark(#f3f4f6, #2a2a2a));
 }
+
+/* Status tab — reuse catalog card grid (3 cols like templates). */
+.ns-license-status-tab .btn.is-active {
+  font-weight: 600;
+}
+
+/* Filter btn-group height matches form-select; badges stay compact. */
+.ns-license-status-tab [data-status-filter] {
+  display: inline-flex;
+  align-items: center;
+  min-height: calc(
+    (var(--typo3-input-padding-y, 0.5rem) * 2)
+    + (var(--typo3-input-line-height, 1.5) * 1em)
+    + (var(--typo3-input-border-width, 1px) * 2)
+  );
+}
+
+.ns-license-status-tab [data-status-filter] .badge {
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 0.2em 0.45em;
+  vertical-align: middle;
+}
+
+@media (min-width: 1200px) {
+  .ns-license-status-tab .catalog-card-container {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Licence alerts toolbar — slightly wider so message text can breathe */
+.t3js-ns-license-status-toolbar > .dropdown-menu {
+  min-width: 22rem;
+  max-width: min(28rem, calc(100vw - 1.5rem));
+}
+
+/* Licence alerts toolbar — keep secondary lines readable on the hover/focus row */
+
+.t3js-ns-license-status-toolbar .dropdown-item:is(:hover, :focus, :focus-visible, :active, .active) .text-body-secondary,
+.t3js-ns-license-status-toolbar .dropdown-item:is(:hover, :focus, :focus-visible, :active, .active) .text-variant {
+  color: inherit !important;
+}

@@ -5,7 +5,7 @@ CREATE TABLE ns_product_license (
 	uid int(11) NOT NULL auto_increment,
 	name varchar(50) DEFAULT NULL,
 	email varchar(255) NOT NULL,
-	order_id varchar(50) NOT NULL,
+	order_id varchar(255) NOT NULL,
 	license_key varchar(255) NOT NULL,
 	extension_key varchar(50) NOT NULL,
 	product_link text,
@@ -41,4 +41,21 @@ CREATE TABLE ns_sync_registry (
 	updated_at int(11) DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
 	UNIQUE KEY data_type (data_type)
+);
+
+--
+-- Per-backend-user Status notification state (read / dismissed / snoozed)
+--
+CREATE TABLE ns_license_status_state (
+	uid int(11) NOT NULL auto_increment,
+	backend_user_id int(11) DEFAULT '0' NOT NULL,
+	notification_id varchar(190) DEFAULT '' NOT NULL,
+	is_read smallint(5) unsigned DEFAULT '0' NOT NULL,
+	is_dismissed smallint(5) unsigned DEFAULT '0' NOT NULL,
+	snoozed_until int(11) DEFAULT '0' NOT NULL,
+	crdate int(11) DEFAULT '0' NOT NULL,
+	tstamp int(11) DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY user_notification (backend_user_id, notification_id),
+	KEY backend_user (backend_user_id)
 );

@@ -15,7 +15,6 @@ use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
-use TYPO3\CMS\Core\Service\DependencyOrderingService;
 use NITSAN\NsLicense\Domain\Repository\NsLicenseRepository;
 use NITSAN\NsLicense\Service\ExtensionListService;
 use NITSAN\NsLicense\Service\ComposerApiClient;
@@ -24,18 +23,17 @@ final class LicenseService
 {
     protected $nsLicenseRepository;
     protected $typo3Version;
-    protected $packageManager;
+    protected PackageManager $packageManager;
     protected $cacheManager;
-    protected $dependencyOrderingService;
     protected $extensionListService;
     protected ComposerApiClient $composerApiClient;
 
     public function __construct(
         ExtensionListService $extensionListService,
-        ComposerApiClient $composerApiClient
+        ComposerApiClient $composerApiClient,
+        PackageManager $packageManager,
     ) {
-        $this->dependencyOrderingService = GeneralUtility::makeInstance(DependencyOrderingService::class);
-        $this->packageManager = GeneralUtility::makeInstance(PackageManager::class);
+        $this->packageManager = $packageManager;
         $this->cacheManager = GeneralUtility::makeInstance(CacheManager::class);
         $this->nsLicenseRepository = GeneralUtility::makeInstance(NsLicenseRepository::class);
         $versionInformation = GeneralUtility::makeInstance(Typo3Version::class);
@@ -102,22 +100,17 @@ final class LicenseService
                             $this->updateRepairFiles($extFolder, $extKey);
                             return true;
                         }
-                        if (isset($licenseData['status']) && !$licenseData['status']) {
-                            $this->nsLicenseRepository->markExpired($extData[0]['license_key'],$extKey,$extData[0]['order_id'].'EXPIRED_');
-                            $this->updateFiles($extFolder, $extKey);
-                            return false;
-                        }
                     }
-                } else {
-                    $this->updateFiles($extFolder, $extKey);
-                    return false;
-                }
+                } 
             }
         }
         return true;
     }
 
- 
+    /**
+     * Disable extension registration by renaming key files (extra ".").
+     * Called on trial expiry (paid licences are lifetime and never hit this path).
+     */
     public function updateFiles($extFolder, $extKey = null)
     {
         if ($extKey !== 'ns_t3af' && is_dir($extFolder . 'Configuration/Backend') && file_exists($extFolder . 'Configuration/Backend/Modules.php')) {
@@ -1063,10 +1056,6 @@ final class LicenseService
      */
     public function getApiBaseUrl(): string
     {
-        $configured = $this->getExtensionConfiguration('apiBaseUrl', '');
-        if ($configured !== '') {
-            return rtrim($configured, '/') . '/';
-        }
         return 'https://composer.t3planet.cloud/API/';
     }
 
@@ -1093,7 +1082,7 @@ final class LicenseService
      *
      * @return array<string,string>
      */
-    protected function buildSignedHeaders(string $rawBody = ''): array
+    public function buildSignedHeaders(string $rawBody = ''): array
     {
         $secret = $this->getExtensionConfiguration('sharedSecret');
         if ($secret === '') {
