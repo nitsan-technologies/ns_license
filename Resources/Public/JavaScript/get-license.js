@@ -1240,10 +1240,15 @@ const DISPOSABLE_EMAIL_DOMAINS = [
   'mailinator.com',
   'guerrillamail.com',
   'guerrillamailblock.com',
+  'guerrillamail.info',
+  'guerrillamail.biz',
+  'guerrillamail.de',
+  'guerrillamail.net',
   'sharklasers.com',
   'grr.la',
   'tempmail.com',
   'temp-mail.org',
+  'tempmailo.com',
   'throwawaymail.com',
   '10minutemail.com',
   'trashmail.com',
@@ -1255,6 +1260,16 @@ const DISPOSABLE_EMAIL_DOMAINS = [
   'emailondeck.com',
   'moakt.com',
   'discard.email',
+  'tmpmail.org',
+  'tmpmail.net',
+  'inboxbear.com',
+  'mailnull.com',
+  'mailcatch.com',
+  'spamgourmet.com',
+  // RFC 2606 reserved example domains (common in probes / pentests).
+  'example.com',
+  'example.org',
+  'example.net',
 ];
 
 /**
@@ -1772,6 +1787,16 @@ document.addEventListener('click', (e) => {
   if (!trigger) return;
   e.preventDefault();
   openGetLicenseModal(trigger.dataset.extensionKey || '', trigger.dataset.glMode || '');
+});
+
+// Status tab primary actions: get_license / checkout → Get License wizard.
+document.addEventListener('ns-license-status-action', (e) => {
+  const detail = e.detail || {};
+  if (detail.target !== 'get_license' && detail.target !== 'checkout') {
+    return;
+  }
+  const key = String(detail.params?.extension_key || '').trim();
+  openGetLicenseModal(key, detail.target === 'checkout' ? 'buy' : '');
 });
 
 /**

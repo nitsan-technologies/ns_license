@@ -1,0 +1,73 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<p class="dropdown-headline fs-3 fw-bold d-flex align-items-center gap-2 mb-0 pb-0">
+    <span>
+        <f:translate key="LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.headline" default="Licence" />
+    </span>
+    <f:if condition="{badgeCount} > 0">
+        <small class="lh-1">
+            <span class="badge badge-pill badge-danger" data-ns-license-status-unread>{badgeCount}</span>
+        </small>
+    </f:if>
+</p>
+
+<f:if condition="{stale}">
+    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+        <f:translate key="status.state.stale" extensionName="ns_license" />
+    </p>
+</f:if>
+<f:if condition="{composerUpdateSuppressed}">
+    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+        <f:translate key="status.composer.suppressed" extensionName="ns_license" />
+    </p>
+</f:if>
+
+<f:if condition="{items}">
+    <f:then>
+        <ul class="dropdown-list mb-1">
+            <f:for each="{items}" as="item">
+                <li>
+                    <a href="{moduleUrl}"
+                       class="dropdown-item{f:if(condition: '{item.is_snoozed}', then: ' opacity-75')}"
+                       data-status-id="{item.id}"
+                       data-status-tier="{item.tier}"
+                       data-status-tab="status"
+                       aria-describedby="ns-license-status-{item.id}-desc">
+                        <span class="dropdown-item-columns">
+                            <span class="dropdown-item-column dropdown-item-column-text">
+                                <strong>
+                                    <f:if condition="{item.product_title}">
+                                        <f:then>{item.product_title}</f:then>
+                                        <f:else>{item.title}</f:else>
+                                    </f:if>
+                                </strong>
+                                <br>
+                                <small class="text-body-secondary">
+                                    <f:if condition="{item.product}">
+                                        <f:then>{item.product}<f:if condition="{item.title}"> · {item.title}</f:if></f:then>
+                                        <f:else>{item.title}</f:else>
+                                    </f:if>
+                                </small>
+                                <br>
+                                <small class="text-variant" aria-hidden="true">{item.message}</small>
+                            </span>
+                        </span>
+                    </a>
+                    <span id="ns-license-status-{item.id}-desc" class="visually-hidden">{item.message}</span>
+                </li>
+            </f:for>
+        </ul>
+    </f:then>
+    <f:else>
+        <p class="dropdown-item-text text-body-secondary mb-2 px-3 py-2" role="status">
+            <f:translate key="status.toolbar.empty" extensionName="ns_license" />
+        </p>
+    </f:else>
+</f:if>
+
+<hr class="dropdown-divider my-0">
+<div class="px-3 py-2 d-flex justify-content-end">
+    <a class="btn btn-primary btn-sm" href="{moduleUrl}" data-ns-license-status-open>
+        <f:translate key="status.toolbar.open" extensionName="ns_license" />
+    </a>
+</div>
+</html>

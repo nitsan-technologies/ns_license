@@ -1562,6 +1562,190 @@
             <trans-unit id="license-get-new.buy.success.flash">
                 <source>Payment received. Check your email for the license key, then Activate it on this page.</source>
             </trans-unit>
+
+            <!-- Status feature -->
+            <trans-unit id="license-tabs.status">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="license-tabs.status.title">
+                <source>Status</source>
+            </trans-unit>
+            <trans-unit id="license-tabs.status.description">
+                <source>See what needs attention on your licensed products</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.title">
+                <source>Licence alerts</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.headline">
+                <source>Licence</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.unread">
+                <source>%s unread licence alerts</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.none">
+                <source>Licence alerts, none unread</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.empty">
+                <source>No notifications yet. You're all caught up!</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.unread_count">
+                <source>%s unread</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.open">
+                <source>Open Status</source>
+            </trans-unit>
+            <trans-unit id="status.tier.action">
+                <source>Action needed</source>
+            </trans-unit>
+            <trans-unit id="status.tier.heads_up">
+                <source>Heads-up</source>
+            </trans-unit>
+            <trans-unit id="status.tier.info">
+                <source>Info</source>
+            </trans-unit>
+            <trans-unit id="status.filter.label">
+                <source>Status filters</source>
+            </trans-unit>
+            <trans-unit id="status.filter.unread">
+                <source>Unread</source>
+            </trans-unit>
+            <trans-unit id="status.filter.all">
+                <source>All</source>
+            </trans-unit>
+            <trans-unit id="status.filter.search">
+                <source>Search status</source>
+            </trans-unit>
+            <trans-unit id="status.filter.product_all">
+                <source>All products</source>
+            </trans-unit>
+            <trans-unit id="status.action.mark_all_read">
+                <source>Mark all read</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older">
+                <source>Delete older</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm">
+                <source>Delete all notifications from before today? Items first seen today are kept so you do not miss them.</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_confirm_btn">
+                <source>Delete</source>
+            </trans-unit>
+            <trans-unit id="status.action.clear_older_done">
+                <source>Deleted %d older notification(s). Kept %d from today.</source>
+            </trans-unit>
+            <trans-unit id="status.action.remind">
+                <source>Remind me in 7 days</source>
+            </trans-unit>
+            <trans-unit id="status.action.dismiss">
+                <source>Dismiss</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete">
+                <source>Delete</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete_confirm">
+                <source>Delete this notification? You can still see it again if the condition is still active after the next refresh.</source>
+            </trans-unit>
+            <trans-unit id="status.action.details">
+                <source>Details</source>
+            </trans-unit>
+            <trans-unit id="status.state.empty">
+                <source>Nothing needs your attention</source>
+            </trans-unit>
+            <trans-unit id="status.state.stale">
+                <source>Showing the last successful check. Nothing is wrong with your installation.</source>
+            </trans-unit>
+            <trans-unit id="status.composer.suppressed">
+                <source>Update items are hidden on Composer-managed installations. Security and licence items still appear.</source>
+            </trans-unit>
+            <trans-unit id="status.composer.note_suffix">
+                <source>Updates are managed by Composer on this installation; security and licence items still appear.</source>
+            </trans-unit>
+            <trans-unit id="status.self_clear">
+                <source>Clears when resolved</source>
+            </trans-unit>
+
+            <!-- Status signal copy (overlaid on API English by StatusFeedPresenter) -->
+            <trans-unit id="status.signal.trial_expired.title">
+                <source>Trial expired</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.message">
+                <source>Your %s trial has ended.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_expired.action">
+                <source>Get license</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.title">
+                <source>Trial ending</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.message">
+                <source>Your %s trial ends on %s. Buying a licence keeps your configuration exactly as it is.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.trial_ending.action">
+                <source>Buy licence</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.title">
+                <source>Licence expired</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.message">
+                <source>Your %s licence expired on %s. The product keeps working; updates and support pause until it is renewed.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_lapsed.action">
+                <source>Renew</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.title">
+                <source>Licence expiring</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.message">
+                <source>Your %s licence expires on %s. The product keeps working; updates and support pause until it is renewed.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.licence_expiring.action">
+                <source>Renew</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.title">
+                <source>Domain limit reached</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.message">
+                <source>This %s licence is over its domain limit (%s allowed).</source>
+            </trans-unit>
+            <trans-unit id="status.signal.domain_limit.action">
+                <source>Manage domains</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.title">
+                <source>New version available</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.message">
+                <source>%s %s is available.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.new_version.action">
+                <source>Update</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.title">
+                <source>Security release</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.message">
+                <source>A security release is available for %s. Update as soon as you can.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.security_release.action">
+                <source>Update</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.title">
+                <source>Action required</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.message">
+                <source>%s %s contains a breaking change and needs a manual step before you update.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.action_required.action">
+                <source>View details</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.title">
+                <source>Entitlement missing</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.message">
+                <source>%s is installed but its entitlement is not active on this domain.</source>
+            </trans-unit>
+            <trans-unit id="status.signal.entitlement_missing.action">
+                <source>Activate licence</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

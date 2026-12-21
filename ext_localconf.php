@@ -29,3 +29,14 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ns_license
     ],
     'groups' => [],
 ];
+
+// Status feed cache (toolbar/dropdown read this only — no network in render path).
+// Lifetime covers the 4-day login refresh window (see StatusFeedCacheService).
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ns_license_status'] ??= [
+    'frontend' => \TYPO3\CMS\Core\Cache\Frontend\VariableFrontend::class,
+    'backend' => \TYPO3\CMS\Core\Cache\Backend\Typo3DatabaseBackend::class,
+    'options' => [
+        'defaultLifetime' => 604800,
+    ],
+    'groups' => ['system'],
+];

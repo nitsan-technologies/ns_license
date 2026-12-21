@@ -1,6 +1,6 @@
 # TYPO3 Extension `ns_license`
 
-[![Latest Stable Version](https://img.shields.io/badge/Stable-14.5.4-success)](https://extensions.typo3.org/extension/ns_license/)
+[![Latest Stable Version](https://img.shields.io/badge/Stable-14.6.0-success)](https://extensions.typo3.org/extension/ns_license/)
 [![TYPO3 14](https://img.shields.io/badge/TYPO3-14-important.svg?logo=typo3)](https://get.typo3.org/version/14)
 [![TYPO3 13](https://img.shields.io/badge/TYPO3-13-important.svg?logo=typo3)](https://get.typo3.org/version/13)
 [![TYPO3 12](https://img.shields.io/badge/TYPO3-12-important.svg?logo=typo3)](https://get.typo3.org/version/12)
@@ -18,6 +18,7 @@
 * **Get New License** right from the backend — pick any T3Planet product and start a **free 30‑day trial** (email OTP) or **buy a license** via secure t3planet.shop checkout (Pabbly), then activate the emailed key  
 * Extend trial licenses when available  
 * Works with free **EXT:ns_t3af** license keys (Packagist install; license registration only)
+* **Status** — toolbar bell + Status tab for per-installation service state (system maintainers only)
 
 ## Requirements
 

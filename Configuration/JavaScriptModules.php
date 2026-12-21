@@ -13,5 +13,7 @@ return [
         '@nitsan/ns-license/product-detail.js' => 'EXT:ns_license/Resources/Public/JavaScript/product-detail.js',
         '@nitsan/ns-license/all-licenses.js' => 'EXT:ns_license/Resources/Public/JavaScript/all-licenses.js',
         '@nitsan/ns-license/demo-modal.js' => 'EXT:ns_license/Resources/Public/JavaScript/demo-modal.js',
+        '@nitsan/ns-license/status.js' => 'EXT:ns_license/Resources/Public/JavaScript/status.js',
+        '@nitsan/ns-license/status-toolbar.js' => 'EXT:ns_license/Resources/Public/JavaScript/status-toolbar.js',
     ],
 ];
