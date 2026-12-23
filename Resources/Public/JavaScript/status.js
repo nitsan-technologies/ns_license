@@ -57,15 +57,16 @@ function groupItems(items) {
 
 function renderStatusCard(root, row) {
   const el = document.createElement('div');
-  el.className = 'catalog-card extension-card-wrapper';
+  el.className = 'catalog-card extension-card-wrapper ns-license-status-row';
   el.setAttribute('role', 'listitem');
   el.setAttribute('data-status-card', '');
+  el.setAttribute('data-tier', String(row.tier || 3));
+  const notificationIcon = `<div class="ns-license-status-row__icon" aria-hidden="true">${qs(root, '[data-status-icon-notification]')?.innerHTML?.trim() || ''}</div>`;
 
   if (row.isGroup) {
-    el.classList.add('w-100');
-    el.style.gridColumn = '1 / -1';
     el.innerHTML = `
       <div class="card card-size-small h-100">
+        ${notificationIcon}
         <div class="card-header">
           <div class="card-header-body">
             <h2 class="card-title mb-0">${escapeHtml(row.product_title)} (${row.count})</h2>
@@ -106,6 +107,7 @@ function renderStatusCard(root, row) {
 
   el.innerHTML = `
     <div class="card card-size-small h-100">
+      ${notificationIcon}
       <div class="card-header">
         <div class="card-header-body mb-0">
           <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
@@ -200,7 +202,6 @@ function renderList(root, presentation) {
   if (!rows.length) {
     const empty = document.createElement('div');
     empty.className = 'catalog-card w-100';
-    empty.style.gridColumn = '1 / -1';
     empty.setAttribute('role', 'status');
     empty.innerHTML = `
       <div class="card card-size-small">

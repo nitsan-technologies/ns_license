@@ -1979,8 +1979,16 @@
                 <target>Lizenzhinweise</target>
             </trans-unit>
             <trans-unit id="status.toolbar.headline">
-                <source>Licence</source>
-                <target>Lizenz</target>
+                <source>T3planet Shop</source>
+                <target>T3planet Shop</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description">
+                <source>See what needs attention on your licensed products. For details please head to:</source>
+                <target>Sehen Sie, was bei Ihren lizenzierten Produkten Aufmerksamkeit erfordert. Details finden Sie unter:</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description.link">
+                <source>Status</source>
+                <target>Status</target>
             </trans-unit>
             <trans-unit id="status.toolbar.unread">
                 <source>%s unread licence alerts</source>

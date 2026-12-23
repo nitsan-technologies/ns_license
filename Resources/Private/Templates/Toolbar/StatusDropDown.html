@@ -9,6 +9,12 @@
         </small>
     </f:if>
 </p>
+<p class="dropdown-item-text">
+    <f:translate key="status.toolbar.description" extensionName="ns_license" />
+    <a href="{moduleUrl}" data-ns-license-status-open>
+        <f:translate key="status.toolbar.description.link" extensionName="ns_license" />
+    </a>
+</p>
 
 <f:if condition="{stale}">
     <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">

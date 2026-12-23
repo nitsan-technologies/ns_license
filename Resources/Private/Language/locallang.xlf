@@ -1577,7 +1577,13 @@
                 <source>Licence alerts</source>
             </trans-unit>
             <trans-unit id="status.toolbar.headline">
-                <source>Licence</source>
+                <source>T3planet Shop</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description">
+                <source>See what needs attention on your licensed products. For details please head to:</source>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description.link">
+                <source>Status</source>
             </trans-unit>
             <trans-unit id="status.toolbar.unread">
                 <source>%s unread licence alerts</source>
