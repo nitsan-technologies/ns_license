@@ -110,7 +110,7 @@ function renderStatusCard(root, row) {
       ${notificationIcon}
       <div class="card-header">
         <div class="card-header-body mb-0">
-          <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <div class="d-flex align-items-center justify-content-start gap-2 flex-wrap">
             <h2 class="${titleClass}">${escapeHtml(productTitle || row.title || '')}</h2>
             ${unreadBadge}
           </div>
