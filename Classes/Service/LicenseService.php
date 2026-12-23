@@ -100,14 +100,8 @@ final class LicenseService
                             $this->updateRepairFiles($extFolder, $extKey);
                             return true;
                         }
-                        if (isset($licenseData['status']) && !$licenseData['status']) {
-                            $this->nsLicenseRepository->markExpired($extData[0]['license_key'],$extKey,$extData[0]['order_id'].'EXPIRED_');
-                            return false;
-                        }
                     }
-                } else {
-                    return false;
-                }
+                } 
             }
         }
         return true;
@@ -1062,7 +1056,7 @@ final class LicenseService
      */
     public function getApiBaseUrl(): string
     {
-        return 'https://composer.thebetaspace.com/API/';
+        return 'https://composer.t3planet.cloud/API/';
     }
 
     /**
