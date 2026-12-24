@@ -55,35 +55,38 @@ function groupItems(items) {
   return out;
 }
 
+const TIER_STATES = { 1: 'danger', 2: 'warning', 3: 'info' };
+
 function renderStatusCard(root, row) {
   const el = document.createElement('div');
-  el.className = 'catalog-card extension-card-wrapper ns-license-status-row';
+  el.className = 'card mb-0';
   el.setAttribute('role', 'listitem');
   el.setAttribute('data-status-card', '');
-  el.setAttribute('data-tier', String(row.tier || 3));
-  const notificationIcon = `<div class="ns-license-status-row__icon" aria-hidden="true">${qs(root, '[data-status-icon-notification]')?.innerHTML?.trim() || ''}</div>`;
+  const state = TIER_STATES[row.tier] || 'info';
+  const iconMarkup = qs(root, '[data-status-icon-notification]')?.innerHTML?.trim() || '';
+  const notificationIcon = `<span class="d-flex align-items-center justify-content-center flex-shrink-0 text-${state}" data-status-icon-tile aria-hidden="true">${iconMarkup}</span>`;
 
   if (row.isGroup) {
     el.innerHTML = `
-      <div class="card card-size-small h-100">
+      <div class="card-body d-flex align-items-center gap-3">
         ${notificationIcon}
-        <div class="card-header">
-          <div class="card-header-body">
-            <h2 class="card-title mb-0">${escapeHtml(row.product_title)} (${row.count})</h2>
-          </div>
-        </div>
-        <div class="card-body pt-0">
-          <p class="card-text mb-0 text-variant">${escapeHtml(row.summary)}</p>
+        <div class="flex-grow-1">
+          <h2 class="card-title mb-0">${escapeHtml(row.product_title)} (${row.count})</h2>
+          <p class="card-text mb-0 text-body-secondary text-variant">${escapeHtml(row.summary)}</p>
         </div>
       </div>`;
     return el;
   }
 
+  el.setAttribute('data-status-id', row.id || '');
+  el.setAttribute('data-status-type', row.type || '');
+  el.setAttribute('data-status-product', row.product || '');
   if (!row.is_read) {
     el.classList.add('is-unread');
   }
   if (row.is_snoozed) {
     el.classList.add('opacity-75');
+    el.setAttribute('data-status-snoozed', '');
   }
 
   const productTitle = row.product_title || row.product || '';
@@ -97,36 +100,29 @@ function renderStatusCard(root, row) {
 
   const deleteLabel = escapeHtml(root.dataset.labelDelete || root.dataset.labelDismiss || 'Delete');
   const deleteIcon = qs(root, '[data-status-icon-delete]')?.innerHTML?.trim() || '';
-  const deleteBtn = `<button type="button" class="btn btn-danger btn-sm ms-auto" data-status-dismiss data-id="${escapeAttr(row.id)}" title="${deleteLabel}" aria-label="${deleteLabel}">${deleteIcon || deleteLabel}</button>`;
+  actions.push(`<button type="button" class="btn btn-danger btn-sm" data-status-dismiss data-id="${escapeAttr(row.id)}" title="${deleteLabel}" aria-label="${deleteLabel}">${deleteIcon || deleteLabel}</button>`);
 
   const unreadLabel = escapeHtml(root.dataset.labelUnread || 'Unread');
   const unreadBadge = row.is_read
     ? ''
-    : `<span class="badge badge-pill badge-warning flex-shrink-0">${unreadLabel}</span>`;
+    : `<span class="badge badge-pill rounded-pill badge-warning flex-shrink-0">${unreadLabel}</span>`;
   const titleClass = row.is_read ? 'card-title mb-0' : 'card-title mb-0 fw-bold';
 
   el.innerHTML = `
-    <div class="card card-size-small h-100">
-      ${notificationIcon}
-      <div class="card-header">
-        <div class="card-header-body mb-0">
-          <div class="d-flex align-items-center justify-content-start gap-2 flex-wrap">
+    <div class="card-body d-flex flex-column flex-md-row align-items-md-center gap-3">
+      <div class="d-flex align-items-center gap-3 flex-grow-1">
+        ${notificationIcon}
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
             <h2 class="${titleClass}">${escapeHtml(productTitle || row.title || '')}</h2>
             ${unreadBadge}
           </div>
-          <span class="card-subtitle">${escapeHtml(metaParts.join(' · '))}</span>
+          <div class="text-body-secondary text-variant">${escapeHtml(metaParts.join(' · '))}</div>
+          <p class="card-text mb-0 text-body-secondary text-variant">${escapeHtml(row.message || '')}</p>
         </div>
       </div>
-      <div class="card-body pt-0">
-        <p class="card-text mb-0 text-variant">${escapeHtml(row.message || '')}</p>
-      </div>
-      <div class="card-footer">
-        <div class="actions-wrapper d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <div class="actions-wrapper-inner d-flex flex-wrap gap-2">
-            ${actions.join('')}
-          </div>
-          ${deleteBtn}
-        </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
+        ${actions.join('')}
       </div>
     </div>`;
   return el;
@@ -201,14 +197,12 @@ function renderList(root, presentation) {
 
   if (!rows.length) {
     const empty = document.createElement('div');
-    empty.className = 'catalog-card w-100';
+    empty.className = 'card mb-0';
     empty.setAttribute('role', 'status');
     empty.innerHTML = `
-      <div class="card card-size-small">
-        <div class="card-body text-center py-4">
-          <div class="fw-bold mb-1">${escapeHtml(root.dataset.labelEmptyTitle || 'Nothing needs your attention')}</div>
-          <div class="text-body-secondary">${escapeHtml(root.dataset.labelEmptyBody || 'No status items match this filter.')}</div>
-        </div>
+      <div class="card-body text-center py-4">
+        <div class="fw-bold mb-1">${escapeHtml(root.dataset.labelEmptyTitle || 'Nothing needs your attention')}</div>
+        <div class="text-body-secondary text-variant">${escapeHtml(root.dataset.labelEmptyBody || 'No status items match this filter.')}</div>
       </div>`;
     list.appendChild(empty);
     return;
@@ -516,6 +510,12 @@ function bindStatusTab(root) {
     if (primary) {
       event.preventDefault();
       runPrimaryAction(primary);
+      return;
+    }
+    // The whole card acts like Details, except its own buttons.
+    const card = event.target.closest('[data-status-card][data-status-id]');
+    if (card && !event.target.closest('button, a')) {
+      card.querySelector('[data-status-mark-one]')?.click();
     }
   });
 }

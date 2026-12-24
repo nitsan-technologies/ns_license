@@ -5,7 +5,7 @@
     </span>
     <f:if condition="{badgeCount} > 0">
         <small class="lh-1">
-            <span class="badge badge-pill badge-danger" data-ns-license-status-unread>{badgeCount}</span>
+            <span class="badge badge-pill rounded-pill badge-danger" data-ns-license-status-unread>{badgeCount}</span>
         </small>
     </f:if>
 </p>
@@ -17,12 +17,12 @@
 </p>
 
 <f:if condition="{stale}">
-    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+    <p class="dropdown-item-text text-body-secondary text-variant mb-0 px-3 py-2" role="status">
         <f:translate key="status.state.stale" extensionName="ns_license" />
     </p>
 </f:if>
 <f:if condition="{composerUpdateSuppressed}">
-    <p class="dropdown-item-text text-body-secondary mb-0 px-3 py-2" role="status">
+    <p class="dropdown-item-text text-body-secondary text-variant mb-0 px-3 py-2" role="status">
         <f:translate key="status.composer.suppressed" extensionName="ns_license" />
     </p>
 </f:if>
@@ -34,6 +34,7 @@
                 <li>
                     <a href="{moduleUrl}"
                        class="dropdown-item{f:if(condition: '{item.is_snoozed}', then: ' opacity-75')}"
+                       {f:if(condition: '{item.is_snoozed}', then: 'data-status-snoozed')}
                        data-status-id="{item.id}"
                        data-status-tier="{item.tier}"
                        data-status-tab="status"
@@ -47,7 +48,7 @@
                                     </f:if>
                                 </strong>
                                 <br>
-                                <small class="text-body-secondary">
+                                <small class="text-body-secondary text-variant">
                                     <f:if condition="{item.product}">
                                         <f:then>{item.product}<f:if condition="{item.title}"> · {item.title}</f:if></f:then>
                                         <f:else>{item.title}</f:else>
@@ -64,7 +65,7 @@
         </ul>
     </f:then>
     <f:else>
-        <p class="dropdown-item-text text-body-secondary mb-2 px-3 py-2" role="status">
+        <p class="dropdown-item-text text-body-secondary text-variant mb-2 px-3 py-2" role="status">
             <f:translate key="status.toolbar.empty" extensionName="ns_license" />
         </p>
     </f:else>
