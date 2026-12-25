@@ -3,23 +3,17 @@
       data-namespace-typo3-fluid="true">
 <div class="ns-license-status-tab"
      data-status-root
-     data-label-dismiss="{f:translate(key: 'status.action.dismiss', extensionName: 'ns_license')}"
      data-label-delete="{f:translate(key: 'status.action.delete', extensionName: 'ns_license')}"
-     data-label-delete-confirm="{f:translate(key: 'status.action.delete_confirm', extensionName: 'ns_license')}"
+     data-label-delete-selected="{f:translate(key: 'status.action.delete_selected', extensionName: 'ns_license')}"
+     data-label-delete-selected-confirm="{f:translate(key: 'status.action.delete_selected_confirm', extensionName: 'ns_license')}"
+     data-label-select="{f:translate(key: 'status.action.select', extensionName: 'ns_license')}"
      data-label-details="{f:translate(key: 'status.action.details', extensionName: 'ns_license')}"
-     data-label-clear-older="{f:translate(key: 'status.action.clear_older', extensionName: 'ns_license')}"
-     data-label-clear-older-confirm="{f:translate(key: 'status.action.clear_older_confirm', extensionName: 'ns_license')}"
-     data-label-clear-older-confirm-btn="{f:translate(key: 'status.action.clear_older_confirm_btn', extensionName: 'ns_license')}"
-     data-label-clear-older-done="{f:translate(key: 'status.action.clear_older_done', extensionName: 'ns_license')}"
      data-label-stale="{f:translate(key: 'status.state.stale', extensionName: 'ns_license')}"
      data-label-composer="{f:translate(key: 'status.composer.suppressed', extensionName: 'ns_license')}"
      data-label-unread="{f:translate(key: 'status.filter.unread', extensionName: 'ns_license')}"
      data-label-empty-title="Nothing needs your attention"
      data-label-empty-body="No status items match this filter.">
 
-    <span class="d-none" data-status-icon-delete aria-hidden="true">
-        <core:icon identifier="actions-delete" size="small" />
-    </span>
     <span class="d-none" data-status-icon-notification aria-hidden="true">
         <core:icon identifier="ns-license-status-bell" size="medium" alternativeMarkupIdentifier="inline" />
     </span>
@@ -42,19 +36,27 @@
                 <button type="button" class="btn btn-default btn-sm" data-status-mark-all>
                     <f:translate key="status.action.mark_all_read" extensionName="ns_license" />
                 </button>
-                <button type="button" class="btn btn-default btn-sm" data-status-clear-older>
-                    <f:translate key="status.action.clear_older" extensionName="ns_license" />
+                <button type="button" class="btn btn-danger btn-sm" data-status-delete-selected disabled>
+                    <f:translate key="status.action.delete_selected" extensionName="ns_license" />
                 </button>
             </span>
             <div class="btn-group" role="group" aria-label="{f:translate(key: 'status.filter.label', extensionName: 'ns_license')}">
                 <button type="button" class="btn btn-default" data-status-filter="all" aria-pressed="false">
                     <f:translate key="status.filter.all" extensionName="ns_license" />
-                    <span class="badge badge-pill rounded-pill badge-danger ms-1" data-status-count-all>0</span>
+                    <span class="badge badge-pill rounded-pill badge-warning ms-1" data-status-count-all>0</span>
                 </button>
                 <button type="button" class="btn btn-default is-active" data-status-filter="unread" aria-pressed="true">
                     <f:translate key="status.filter.unread" extensionName="ns_license" />
-                    <span class="badge badge-pill rounded-pill badge-danger ms-1" data-status-count-unread>0</span>
+                    <span class="badge badge-pill rounded-pill badge-warning ms-1" data-status-count-unread>0</span>
                 </button>
+            </div>
+        </div>
+        <div class="d-none d-flex flex-wrap align-items-center gap-2" data-status-selection>
+            <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="ns-license-status-select-all" data-status-select-all />
+                <label class="form-check-label" for="ns-license-status-select-all">
+                    <f:translate key="status.action.select_all" extensionName="ns_license" />
+                </label>
             </div>
         </div>
     </div>
@@ -70,6 +72,6 @@
         </div>
     </div>
 
-    <div class="d-flex flex-column gap-3" data-status-list role="list"></div>
+    <div class="d-flex flex-column gap-3 ns-license-status-list" data-status-list role="list" tabindex="0"></div>
 </div>
 </html>

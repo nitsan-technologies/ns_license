@@ -57,6 +57,14 @@ function groupItems(items) {
 
 const TIER_STATES = { 1: 'danger', 2: 'warning', 3: 'info' };
 
+function statusSelectCheckbox(root, ids, inputId) {
+  const selectLabel = escapeHtml(root.dataset.labelSelect || 'Select notification');
+  return `<div class="form-check mb-0 flex-shrink-0">
+      <input class="form-check-input" type="checkbox" id="${escapeAttr(inputId)}" data-status-select data-status-ids="${escapeAttr(JSON.stringify(ids))}" />
+      <label class="form-check-label visually-hidden" for="${escapeAttr(inputId)}">${selectLabel}</label>
+    </div>`;
+}
+
 function renderStatusCard(root, row) {
   const el = document.createElement('div');
   el.className = 'card mb-0';
@@ -67,8 +75,11 @@ function renderStatusCard(root, row) {
   const notificationIcon = `<span class="d-flex align-items-center justify-content-center flex-shrink-0 text-${state}" data-status-icon-tile aria-hidden="true">${iconMarkup}</span>`;
 
   if (row.isGroup) {
+    const groupIds = (row.items || []).map((item) => String(item.id || '')).filter(Boolean);
+    el.setAttribute('data-status-ids', JSON.stringify(groupIds));
     el.innerHTML = `
       <div class="card-body d-flex align-items-center gap-3">
+        ${statusSelectCheckbox(root, groupIds, `ns-license-status-select-group-${row.product || 'group'}`)}
         ${notificationIcon}
         <div class="flex-grow-1">
           <h2 class="card-title mb-0">${escapeHtml(row.product_title)} (${row.count})</h2>
@@ -98,10 +109,6 @@ function renderStatusCard(root, row) {
   }
   actions.push(`<button type="button" class="btn btn-default btn-sm" data-status-mark-one data-id="${escapeAttr(row.id)}" data-type="${escapeAttr(row.type || '')}" data-product="${escapeAttr(row.product || '')}">${escapeHtml(root.dataset.labelDetails || 'Details')}</button>`);
 
-  const deleteLabel = escapeHtml(root.dataset.labelDelete || root.dataset.labelDismiss || 'Delete');
-  const deleteIcon = qs(root, '[data-status-icon-delete]')?.innerHTML?.trim() || '';
-  actions.push(`<button type="button" class="btn btn-danger btn-sm" data-status-dismiss data-id="${escapeAttr(row.id)}" title="${deleteLabel}" aria-label="${deleteLabel}">${deleteIcon || deleteLabel}</button>`);
-
   const unreadLabel = escapeHtml(root.dataset.labelUnread || 'Unread');
   const unreadBadge = row.is_read
     ? ''
@@ -111,6 +118,7 @@ function renderStatusCard(root, row) {
   el.innerHTML = `
     <div class="card-body d-flex flex-column flex-md-row align-items-md-center gap-3">
       <div class="d-flex align-items-center gap-3 flex-grow-1">
+        ${statusSelectCheckbox(root, [String(row.id || '')], `ns-license-status-select-${row.id || 'item'}`)}
         ${notificationIcon}
         <div class="flex-grow-1">
           <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -168,7 +176,11 @@ function renderList(root, presentation) {
   }
   const bulkActions = qs(root, '[data-status-bulk-actions]');
   if (bulkActions) {
-    bulkActions.classList.toggle('d-none', !hasProductOptions);
+    bulkActions.classList.remove('d-none');
+  }
+  const markAll = qs(root, '[data-status-mark-all]');
+  if (markAll) {
+    markAll.classList.toggle('d-none', !hasProductOptions);
   }
 
   const staleBanner = qs(root, '[data-status-stale-banner]');
@@ -205,12 +217,51 @@ function renderList(root, presentation) {
         <div class="text-body-secondary text-variant">${escapeHtml(root.dataset.labelEmptyBody || 'No status items match this filter.')}</div>
       </div>`;
     list.appendChild(empty);
+    syncStatusSelection(root);
     return;
   }
 
   rows.forEach((row) => {
     list.appendChild(renderStatusCard(root, row));
   });
+  syncStatusSelection(root);
+}
+
+function selectedStatusIds(root) {
+  const ids = [];
+  qsa(root, '[data-status-select]:checked').forEach((input) => {
+    let parsed = [];
+    try {
+      parsed = JSON.parse(input.getAttribute('data-status-ids') || '[]');
+    } catch (e) {
+      parsed = [];
+    }
+    parsed.forEach((id) => {
+      const value = String(id || '').trim();
+      if (value && !ids.includes(value)) {
+        ids.push(value);
+      }
+    });
+  });
+  return ids;
+}
+
+function syncStatusSelection(root) {
+  const bar = qs(root, '[data-status-selection]');
+  const boxes = qsa(root, '[data-status-select]');
+  const selectAll = qs(root, '[data-status-select-all]');
+  const deleteBtn = qs(root, '[data-status-delete-selected]');
+  const checkedCount = boxes.filter((box) => box.checked).length;
+  if (bar) {
+    bar.classList.toggle('d-none', checkedCount === 0);
+  }
+  if (selectAll) {
+    selectAll.checked = boxes.length > 0 && checkedCount === boxes.length;
+    selectAll.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+  }
+  if (deleteBtn) {
+    deleteBtn.disabled = checkedCount === 0;
+  }
 }
 function escapeHtml(value) {
   return String(value ?? '')
@@ -414,21 +465,28 @@ function bindStatusTab(root) {
     if (root._statusPresentation) renderList(root, root._statusPresentation);
   });
 
-  qs(root, '[data-status-mark-all]')?.addEventListener('click', async () => {
-    try {
-      await postAction(statusAjaxUrl('status_mark_all_read'), {});
-      await loadStatus(root);
-    } catch (e) {
-      Notification.error('Status', e.message || 'Could not mark all as read.');
+  qs(root, '[data-status-select-all]')?.addEventListener('change', (event) => {
+    const checked = event.target.checked;
+    qsa(root, '[data-status-select]').forEach((box) => {
+      box.checked = checked;
+    });
+    syncStatusSelection(root);
+  });
+
+  qs(root, '[data-status-list]')?.addEventListener('change', (event) => {
+    if (event.target.matches('[data-status-select]')) {
+      syncStatusSelection(root);
     }
   });
 
-  qs(root, '[data-status-clear-older]')?.addEventListener('click', () => {
-    const title = root.dataset.labelClearOlder || 'Delete older';
-    const content = root.dataset.labelClearOlderConfirm
-      || 'Delete all notifications from before today? Items first seen today are kept.';
-    const confirmText = root.dataset.labelClearOlderConfirmBtn || 'Delete';
-
+  qs(root, '[data-status-delete-selected]')?.addEventListener('click', () => {
+    const ids = selectedStatusIds(root);
+    if (!ids.length) {
+      return;
+    }
+    const title = root.dataset.labelDeleteSelected || 'Delete';
+    const content = root.dataset.labelDeleteSelectedConfirm
+      || 'Delete the selected notifications?';
     Modal.confirm(title, content, Severity.warning, [
       {
         text: TYPO3.lang?.['button.cancel'] || TYPO3.lang?.cancel || 'Cancel',
@@ -437,25 +495,28 @@ function bindStatusTab(root) {
         },
       },
       {
-        text: confirmText,
+        text: root.dataset.labelDelete || 'Delete',
         btnClass: 'btn-warning',
         active: true,
         action: new DeferredAction(async () => {
           try {
-            const data = await postAction(statusAjaxUrl('status_clear_older'), {});
+            await postAction(statusAjaxUrl('status_dismiss_many'), { ids });
             await loadStatus(root);
-            const template = root.dataset.labelClearOlderDone
-              || 'Deleted %d older notification(s). Kept %d from today.';
-            const message = template
-              .replace('%d', String(data?.cleared ?? 0))
-              .replace('%d', String(data?.kept_today ?? 0));
-            Notification.success(title, message);
           } catch (e) {
-            Notification.error(title, e.message || 'Could not delete older notifications.');
+            Notification.error(title, e.message || 'Could not delete.');
           }
         }),
       },
     ]);
+  });
+
+  qs(root, '[data-status-mark-all]')?.addEventListener('click', async () => {
+    try {
+      await postAction(statusAjaxUrl('status_mark_all_read'), {});
+      await loadStatus(root);
+    } catch (e) {
+      Notification.error('Status', e.message || 'Could not mark all as read.');
+    }
   });
 
   root.addEventListener('click', async (event) => {
@@ -476,36 +537,6 @@ function bindStatusTab(root) {
       }
       return;
     }
-    const dismiss = event.target.closest('[data-status-dismiss]');
-    if (dismiss) {
-      event.preventDefault();
-      const id = dismiss.getAttribute('data-id');
-      const title = root.dataset.labelDelete || root.dataset.labelDismiss || 'Delete';
-      const content = root.dataset.labelDeleteConfirm
-        || 'Delete this notification?';
-      Modal.confirm(title, content, Severity.warning, [
-        {
-          text: TYPO3.lang?.['button.cancel'] || TYPO3.lang?.cancel || 'Cancel',
-          trigger() {
-            Modal.dismiss();
-          },
-        },
-        {
-          text: title,
-          btnClass: 'btn-warning',
-          active: true,
-          action: new DeferredAction(async () => {
-            try {
-              await postAction(statusAjaxUrl('status_dismiss'), { id });
-              await loadStatus(root);
-            } catch (e) {
-              Notification.error('Status', e.message || 'Could not delete.');
-            }
-          }),
-        },
-      ]);
-      return;
-    }
     const primary = event.target.closest('[data-status-primary]');
     if (primary) {
       event.preventDefault();
@@ -514,7 +545,7 @@ function bindStatusTab(root) {
     }
     // The whole card acts like Details, except its own buttons.
     const card = event.target.closest('[data-status-card][data-status-id]');
-    if (card && !event.target.closest('button, a')) {
+    if (card && !event.target.closest('button, a, input, label')) {
       card.querySelector('[data-status-mark-one]')?.click();
     }
   });

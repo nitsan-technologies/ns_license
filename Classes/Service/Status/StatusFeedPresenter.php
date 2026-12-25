@@ -17,7 +17,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 final class StatusFeedPresenter
 {
     /** Max rows in the toolbar dropdown preview (bell + Ajax refresh). */
-    public const TOOLBAR_PREVIEW_LIMIT = 5;
+    public const TOOLBAR_PREVIEW_LIMIT = 3;
 
     private const UPDATE_TYPES = ['new_version'];
 

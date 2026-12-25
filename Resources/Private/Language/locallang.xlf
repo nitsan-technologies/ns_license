@@ -1651,6 +1651,18 @@
             <trans-unit id="status.action.delete_confirm">
                 <source>Delete this notification? You can still see it again if the condition is still active after the next refresh.</source>
             </trans-unit>
+            <trans-unit id="status.action.select">
+                <source>Select notification</source>
+            </trans-unit>
+            <trans-unit id="status.action.select_all">
+                <source>Select all</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete_selected">
+                <source>Delete</source>
+            </trans-unit>
+            <trans-unit id="status.action.delete_selected_confirm">
+                <source>Delete the selected notifications? You can still see them again if the condition is still active after the next refresh.</source>
+            </trans-unit>
             <trans-unit id="status.action.details">
                 <source>Details</source>
             </trans-unit>
