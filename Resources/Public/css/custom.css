@@ -3793,9 +3793,58 @@ button.catalog-hero__wordmark.catalog-card__media-btn {
   background: var(--typo3-surface-container-low, light-dark(#f3f4f6, #2a2a2a));
 }
 
-/* Status tab — reuse catalog card grid (3 cols like templates). */
+/* Status tab */
 .ns-license-status-tab .btn.is-active {
   font-weight: 600;
+}
+
+/* Status tab: keep the module frame still; only the notification list scrolls. */
+html:has(#status-pane.active),
+body:has(#status-pane.active) {
+  height: 100%;
+  overflow: hidden;
+}
+
+.ns-license-module-shell.module:has(#status-pane.active) {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.ns-license-module-shell.module:has(#status-pane.active) > .module-body,
+.ns-license-module-shell.module:has(#status-pane.active) .module-body-container,
+.ns-license-module-shell.module:has(#status-pane.active) .ns-license-module-page,
+.ns-license-module-shell.module:has(#status-pane.active) .ns-license-module-content,
+.ns-license-module-shell.module:has(#status-pane.active) #license-tab-content,
+.ns-license-module-shell.module:has(#status-pane.active) #status-pane.active,
+.ns-license-module-shell.module:has(#status-pane.active) .ns-license-status-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ns-license-module-shell.module:has(#status-pane.active) > .module-body {
+  flex: 1 1 auto !important;
+}
+
+.ns-license-status-tab > :not([data-status-list]) {
+  flex: 0 0 auto;
+}
+
+.ns-license-status-tab [data-status-list] {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.25rem;
+}
+
+/* Cards use overflow:hidden, so they must not shrink inside the scrolling list. */
+.ns-license-status-tab [data-status-list] > * {
+  flex: 0 0 auto;
 }
 
 /* Filter btn-group height matches form-select; badges stay compact. */
@@ -3816,10 +3865,53 @@ button.catalog-hero__wordmark.catalog-card__media-btn {
   vertical-align: middle;
 }
 
-@media (min-width: 1200px) {
-  .ns-license-status-tab .catalog-card-container {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* Icon tile + title size: v14 core has no .rounded-* / .fs-* utilities, and .bg-*-subtle stays light in dark mode */
+.ns-license-status-tab [data-status-icon-tile] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.65rem;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.ns-license-status-tab [data-status-icon-tile] .icon {
+  --icon-size: 1.5rem;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Whole card opens Details, like the buttons on the right */
+.ns-license-status-tab [data-status-card][data-status-id] {
+  cursor: pointer;
+}
+
+/* Keep Select all inside the overflow-hidden Status pane. */
+.ns-license-status-tab [data-status-selection] {
+  padding-inline-start: 0.25rem;
+}
+
+/* v12 pulls .form-check-input left; keep status checks in the row on 12–14. */
+.ns-license-status-tab .form-check {
+  padding-left: 0;
+  min-height: 0;
+}
+
+.ns-license-status-tab .form-check .form-check-input,
+.ns-license-status-tab [data-status-select],
+.ns-license-status-tab [data-status-select-all] {
+  float: none;
+  margin-left: 0;
+  margin-top: 0;
+}
+
+.ns-license-status-tab [data-status-card] .card-title {
+  font-size: 1.35em;
+  line-height: 1.25;
+}
+
+/* Snoozed Status items: v14 core ships no .opacity-* utilities */
+.ns-license-status-tab [data-status-snoozed],
+.t3js-ns-license-status-toolbar [data-status-snoozed] {
+  opacity: 0.75;
 }
 
 /* Licence alerts toolbar — slightly wider so message text can breathe */

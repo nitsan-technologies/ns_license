@@ -12,6 +12,7 @@ use TYPO3\CMS\Backend\Toolbar\RequestAwareToolbarItemInterface;
 use TYPO3\CMS\Backend\Toolbar\ToolbarItemInterface;
 use TYPO3\CMS\Backend\View\BackendViewFactory;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -55,7 +56,7 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
             )
             : ($lang->sL('LLL:EXT:ns_license/Resources/Private/Language/locallang.xlf:status.toolbar.none') ?: 'Licence alerts, none unread');
 
-        $this->includeToolbarJavaScript();
+        $this->includeToolbarAssets();
 
         $view = $this->backendViewFactory->create($this->request, ['nitsan/ns-license']);
         $view->assignMultiple([
@@ -68,12 +69,17 @@ final class StatusToolbarItem implements ToolbarItemInterface, RequestAwareToolb
     }
 
     /**
-     * Load toolbar JS from PHP so v12–v14 share one path (no Fluid asset ViewHelper split).
+     * Load toolbar assets from PHP so v12–v14 share one path (no Fluid asset ViewHelper split).
      */
-    private function includeToolbarJavaScript(): void
+    private function includeToolbarAssets(): void
     {
-        GeneralUtility::makeInstance(PageRenderer::class)
-            ->loadJavaScriptModule('@nitsan/ns-license/status-toolbar.js');
+        $pageRenderer = GeneralUtility::makeInstance(PageRenderer::class);
+        $pageRenderer->loadJavaScriptModule('@nitsan/ns-license/status-toolbar.js');
+
+        // Core badge sits above the bell on 13/14 and clips at the top of the bar.
+        if ((new Typo3Version())->getMajorVersion() >= 13) {
+            $pageRenderer->addCssFile('EXT:ns_license/Resources/Public/css/status-toolbar.css');
+        }
     }
 
     public function hasDropDown(): bool
