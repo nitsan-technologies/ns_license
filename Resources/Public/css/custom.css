@@ -3903,6 +3903,12 @@ body:has(#status-pane.active) {
   margin-top: 0;
 }
 
+.ns-license-status-tab [data-status-selection] .form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
 .ns-license-status-tab [data-status-card] .card-title {
   font-size: 1.35em;
   line-height: 1.25;
