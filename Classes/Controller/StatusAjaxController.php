@@ -119,6 +119,46 @@ final class StatusAjaxController
         return new JsonResponse(['success' => false, 'message' => 'Item not found'], 404);
     }
 
+    public function dismissManyAction(ServerRequestInterface $request): ResponseInterface
+    {
+        $deny = SystemMaintainerGuard::denyAsJson();
+        if ($deny !== null) {
+            return $deny;
+        }
+
+        $payload = $this->jsonBody($request);
+        $requested = $payload['ids'] ?? [];
+        if (!is_array($requested) || $requested === []) {
+            return new JsonResponse(['success' => false, 'message' => 'Missing ids'], 400);
+        }
+
+        $wanted = [];
+        foreach ($requested as $id) {
+            $id = trim((string) $id);
+            if ($id !== '') {
+                $wanted[$id] = true;
+            }
+        }
+        if ($wanted === []) {
+            return new JsonResponse(['success' => false, 'message' => 'Missing ids'], 400);
+        }
+
+        $presentation = $this->presenter->presentForUser($this->backendUserId());
+        $toDismiss = [];
+        foreach ($presentation['items'] as $item) {
+            $id = (string) ($item['id'] ?? '');
+            if ($id !== '' && isset($wanted[$id])) {
+                $toDismiss[] = $id;
+            }
+        }
+        if ($toDismiss === []) {
+            return new JsonResponse(['success' => false, 'message' => 'Item not found'], 404);
+        }
+
+        $deleted = $this->stateRepository->dismissMany($this->backendUserId(), $toDismiss);
+        return new JsonResponse(['success' => true, 'deleted' => $deleted]);
+    }
+
     public function clearOlderAction(ServerRequestInterface $request): ResponseInterface
     {
         $deny = SystemMaintainerGuard::denyAsJson();

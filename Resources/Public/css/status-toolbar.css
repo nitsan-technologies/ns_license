@@ -1,0 +1,7 @@
+/* TYPO3 13/14 place .toolbar-item-badge at top: -.5rem, which clips the count.
+   Keep the top-right placement and bring the full circle inside the top bar. */
+@media (min-width: 992px) {
+  .t3js-ns-license-status-toolbar .toolbar-item-badge {
+    top: -.25rem;
+  }
+}

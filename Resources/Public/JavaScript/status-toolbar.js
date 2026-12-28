@@ -54,7 +54,7 @@ async function refreshBadge() {
       }
       if (!badge && toggle) {
         badge = document.createElement('span');
-        badge.className = 'toolbar-item-badge badge badge-pill badge-danger';
+        badge.className = 'toolbar-item-badge badge badge-pill rounded-pill badge-danger';
         badge.setAttribute('data-ns-license-status-badge', '');
         badge.setAttribute('aria-hidden', 'true');
         toggle.appendChild(badge);

@@ -61,6 +61,13 @@
   flex: 1 0 auto !important;
 }
 
+/* Status tab keeps the frame still; v12/v14 module-body must be allowed to shrink. */
+.ns-license-module-shell.module:has(#status-pane.active) > .module-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
 .ns-license-module-wrapper .ns-license-help-widget {
   bottom: 4.5rem !important;
   z-index: 1040 !important;

@@ -52,7 +52,7 @@
           "cms-package-dir": "{$vendor-dir}/typo3/cms",
           "web-dir": ".Build/public",
           "extension-key": "ns_license",
-          "version": "14.6.0",
+          "version": "14.6.1",
           "Package": {
               "providesPackages": {}
           }

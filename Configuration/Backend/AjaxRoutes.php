@@ -113,6 +113,11 @@ return [
         'target' => StatusAjaxController::class . '::dismissAction',
         'inheritAccessFromModule' => $inheritAccessFromModule,
     ],
+    'status_dismiss_many' => [
+        'path' => '/license/status-dismiss-many',
+        'target' => StatusAjaxController::class . '::dismissManyAction',
+        'inheritAccessFromModule' => $inheritAccessFromModule,
+    ],
     'status_clear_older' => [
         'path' => '/license/status-clear-older',
         'target' => StatusAjaxController::class . '::clearOlderAction',

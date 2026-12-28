@@ -1979,8 +1979,16 @@
                 <target>Lizenzhinweise</target>
             </trans-unit>
             <trans-unit id="status.toolbar.headline">
-                <source>Licence</source>
-                <target>Lizenz</target>
+                <source>T3planet Shop</source>
+                <target>T3planet Shop</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description">
+                <source>See what needs attention on your licensed products. For details please head to:</source>
+                <target>Sehen Sie, was bei Ihren lizenzierten Produkten Aufmerksamkeit erfordert. Details finden Sie unter:</target>
+            </trans-unit>
+            <trans-unit id="status.toolbar.description.link">
+                <source>Status</source>
+                <target>Status</target>
             </trans-unit>
             <trans-unit id="status.toolbar.unread">
                 <source>%s unread licence alerts</source>
@@ -2069,6 +2077,22 @@
             <trans-unit id="status.action.delete_confirm">
                 <source>Delete this notification? You can still see it again if the condition is still active after the next refresh.</source>
                 <target>Diese Benachrichtigung löschen? Sie kann nach dem nächsten Refresh wieder erscheinen, wenn die Bedingung weiterhin aktiv ist.</target>
+            </trans-unit>
+            <trans-unit id="status.action.select">
+                <source>Select notification</source>
+                <target>Benachrichtigung auswählen</target>
+            </trans-unit>
+            <trans-unit id="status.action.select_all">
+                <source>Select all</source>
+                <target>Alle auswählen</target>
+            </trans-unit>
+            <trans-unit id="status.action.delete_selected">
+                <source>Delete</source>
+                <target>Löschen</target>
+            </trans-unit>
+            <trans-unit id="status.action.delete_selected_confirm">
+                <source>Delete the selected notifications? You can still see them again if the condition is still active after the next refresh.</source>
+                <target>Die ausgewählten Benachrichtigungen löschen? Sie können nach dem nächsten Refresh wieder erscheinen, wenn die Bedingung weiterhin aktiv ist.</target>
             </trans-unit>
             <trans-unit id="status.action.details">
                 <source>Details</source>
